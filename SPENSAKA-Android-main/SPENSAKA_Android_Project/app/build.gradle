@@ -1,0 +1,41 @@
+
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.smpn1kasiman.spensaka'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'id.smpn1kasiman.spensaka'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    flavorDimensions += 'jenis_aplikasi'
+
+    productFlavors {
+        guru {
+            dimension 'jenis_aplikasi'
+            applicationIdSuffix '.guru'
+            versionNameSuffix '-guru'
+        }
+
+        siswa {
+            dimension 'jenis_aplikasi'
+            applicationIdSuffix '.siswa'
+            versionNameSuffix '-siswa'
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
