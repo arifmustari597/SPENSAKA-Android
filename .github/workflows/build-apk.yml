@@ -1,5 +1,5 @@
 
-name: Build SPENSAKA APK + AAB
+name: Build SPENSAKA APK Guru dan Siswa
 
 on:
   workflow_dispatch:
@@ -28,22 +28,16 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Build APK and AAB
+      - name: Build APK Guru dan Siswa
         working-directory: SPENSAKA_Android_Project
-        run: gradle --no-daemon assembleDebug bundleRelease
+        run: gradle --no-daemon assembleGuruDebug assembleSiswaDebug
 
-      - name: Upload APK
+      - name: Upload APK Guru dan Siswa
         uses: actions/upload-artifact@v4
         with:
-          name: SPENSAKA-APK
-          path: SPENSAKA_Android_Project/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: SPENSAKA-AAB
-          path: SPENSAKA_Android_Project/app/build/outputs/bundle/release/*.aab
+          name: SPENSAKA-CBT-APK
+          path: |
+            SPENSAKA_Android_Project/app/build/outputs/apk/guru/debug/*.apk
+            SPENSAKA_Android_Project/app/build/outputs/apk/siswa/debug/*.apk
           if-no-files-found: error
           retention-days: 7
