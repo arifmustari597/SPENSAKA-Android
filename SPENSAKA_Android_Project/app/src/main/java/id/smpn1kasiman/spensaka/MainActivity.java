@@ -1,67 +1,79 @@
+
 package id.smpn1kasiman.spensaka;
 
 import android.app.Activity;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
-import android.net.Uri;
-import android.content.Intent;
 import android.graphics.Color;
 
 public class MainActivity extends Activity {
-    private static final String CBT_URL = "https://small-sound-82d0.arifmustari597.workers.dev/";
     private WebView webView;
+
+    private static final String GURU_URL =
+            "https://cbt-smpn1-kasiman.pages.dev/guru.html";
+
+    private static final String SISWA_URL =
+            "https://cbt-smpn1-kasiman.pages.dev/siswa.html";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         getWindow().setStatusBarColor(Color.rgb(20, 90, 58));
+
         webView = new WebView(this);
         webView.setBackgroundColor(Color.WHITE);
+
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
-        settings.setSupportMultipleWindows(false);
+
         webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                String scheme = uri.getScheme();
-                if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
-                    view.loadUrl(uri.toString());
-                    return true;
-                }
-                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
-                return true;
-            }
-        });
+        webView.setWebViewClient(new WebViewClient());
+
         setContentView(webView);
-        if (savedInstanceState == null) webView.loadUrl(CBT_URL);
-        else webView.restoreState(savedInstanceState);
+
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState);
+        } else {
+            String flavor = BuildConfig.FLAVOR;
+
+            if ("guru".equals(flavor)) {
+                webView.loadUrl(GURU_URL);
+            } else {
+                webView.loadUrl(SISWA_URL);
+            }
+        }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        if (webView != null) webView.saveState(outState);
+        if (webView != null) {
+            webView.saveState(outState);
+        }
     }
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override
     protected void onDestroy() {
-        if (webView != null) webView.destroy();
+        if (webView != null) {
+            webView.destroy();
+        }
         super.onDestroy();
     }
 }
