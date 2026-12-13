@@ -1,0 +1,28 @@
+PEMBARUAN SPENSAKA CBT – NAVIGASI SOAL DAN BENAR/SALAH TABEL
+
+1. Navigasi siswa
+- Saat ujian CBT biasa, siswa melihat kisi nomor soal.
+- Abu-abu: belum dijawab.
+- Hijau: sudah dijawab.
+- Biru: soal yang sedang dibuka.
+- Ketuk nomor untuk langsung berpindah ke soal tersebut.
+- Jawaban disimpan otomatis seperti sebelumnya.
+- Navigasi nomor tidak ditampilkan pada mode Google Form eksternal.
+
+2. Membuat soal Benar/Salah Tabel (TKA)
+- Buka dashboard guru > Kelola Soal.
+- Pilih ujian, lalu tambah soal.
+- Pada Jenis soal, pilih “Benar / Salah Tabel (TKA)”.
+- Isi pertanyaan/stimulus pada kotak Pertanyaan.
+- Isi pernyataan pada kolom Pilihan A, B, C, dan D. Setiap kolom menjadi satu baris tabel.
+- Tentukan kunci Benar/Salah untuk setiap pernyataan.
+- Atur nilai soal, lalu simpan.
+- Siswa akan melihat tabel Pernyataan | Benar | Salah dan memilih satu jawaban pada setiap baris.
+- Nilai tabel dihitung proporsional per baris berdasarkan SQL pembaruan.
+
+3. SQL
+Jalankan file SQL_BENAR_SALAH_TABEL.sql di Supabase SQL Editor setelah melakukan backup database.
+File SQL ini memperbarui batas jenis soal dan fungsi penilaian untuk tipe Benar/Salah Tabel.
+
+CATATAN
+Impor Word yang sudah ada tetap menggunakan format impor lama (pilihan ganda, pilihan ganda kompleks, dan benar/salah biasa). Tipe Benar/Salah Tabel dibuat melalui formulir Kelola Soal; parser impor Word belum ditambahkan untuk tipe tabel pada pembaruan ini.

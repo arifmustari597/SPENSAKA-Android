@@ -1,0 +1,24 @@
+PENAMBAHAN MONITORING PESERTA UJIAN REAL-TIME
+
+Isi pembaruan:
+1. Dashboard guru menampilkan total siswa terdaftar, sudah login, sedang mengerjakan, selesai, dan terputus.
+2. Daftar siswa menampilkan nama, NIS, kelas, status, dan waktu terakhir aktif.
+3. Filter ujian, kelas, dan pencarian nama.
+4. Status diperbarui otomatis melalui Supabase Realtime dan pemeriksaan berkala.
+5. Siswa mengirim sinyal kehadiran setiap 30 detik. Jika tidak ada sinyal selama 90 detik, status ditandai terputus.
+
+LANGKAH PEMASANGAN
+1. Backup proyek/database CBT terlebih dahulu.
+2. Buka Supabase > SQL Editor.
+3. Buka dan jalankan seluruh isi file SQL_MONITORING_REALTIME.sql.
+4. Ganti file guru.html dan siswa.html di repositori GitHub dengan versi terbaru dari paket ini.
+5. Jangan mengubah Project URL atau Publishable Key yang sudah digunakan.
+6. Tunggu deployment selesai, lalu buka halaman siswa dan guru dengan memuat ulang.
+7. Uji menggunakan beberapa akun siswa: login, mulai ujian, lalu tutup koneksi salah satu perangkat selama lebih dari 90 detik. Periksa status di dashboard guru.
+
+CATATAN
+- Siswa terdaftar dihitung dari profiles dengan role=student.
+- Siswa login/mengerjakan terpantau setelah membuka halaman siswa versi terbaru dan berhasil login.
+- Status terputus adalah perkiraan berdasarkan sinyal terakhir, bukan bukti perangkat mati atau internet benar-benar putus.
+- Status selesai dibaca dari catatan pengumpulan ujian. Untuk filter ujian tertentu, periksa kembali hasil setelah ujian dimulai.
+- Monitoring membutuhkan koneksi Supabase dan kebijakan RLS yang benar.

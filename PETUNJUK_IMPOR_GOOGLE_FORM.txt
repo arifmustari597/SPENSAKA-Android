@@ -1,0 +1,34 @@
+PANDUAN IMPOR OTOMATIS GOOGLE FORM KE CBT SMPN 1 KASIMAN
+
+HASIL YANG DIHARAPKAN
+Guru memilih ujian, menempel URL Google Form, lalu menekan tombol “Impor Soal Otomatis” pada dashboard CBT. Apps Script hanya perlu disiapkan dan dideploy satu kali.
+
+A. PERSIAPAN SEKALI SAJA (oleh pemilik Form)
+1. Pastikan Supabase Edge Function import-google-form sudah dideploy dan secret CBT_IMPORT_TOKEN sudah tersedia. Paket ini tidak meminta Bapak menghapus atau mengganti database lama.
+2. Buat project Apps Script baru di https://script.google.com/ (gunakan akun Google yang memiliki akses editor ke Google Form sumber).
+3. Salin isi apps-script/Code.gs dari paket ini ke file Code.gs.
+4. Pada bagian atas fungsi siapkanImporCBT(), ganti:
+   - PROJECT_REF dengan project reference Supabase Bapak.
+   - TEMPEL_NILAI_CBT_IMPORT_TOKEN_DI_SINI dengan nilai secret CBT_IMPORT_TOKEN yang sama persis.
+   Jangan membagikan token. Jangan memasukkan service-role key.
+5. Simpan, pilih fungsi siapkanImporCBT, lalu klik Run. Berikan izin Google yang diminta.
+6. Klik Deploy > New deployment > pilih jenis Web app.
+7. Execute as: Me. Who has access: Anyone. Klik Deploy dan izinkan akses.
+8. Salin URL Web App yang berakhir dengan /exec. URL ini bukan token rahasia, tetapi jangan mengubah atau memendekkannya.
+
+B. PEMAKAIAN HARIAN DI DASHBOARD CBT
+1. Buka dashboard Guru CBT dan menu Google Form.
+2. Pilih ujian tujuan.
+3. Tempel URL Google Form. Form harus milik Bapak atau akun Apps Script deployer memiliki akses editor.
+4. Tempel URL Web App (/exec) pada kolom yang tersedia. Cukup dilakukan sekali pada browser HP tersebut; URL disimpan lokal di browser.
+5. Tekan Impor Soal Otomatis. Hasil proses akan terbuka di tab baru.
+6. Kembali ke dashboard dan periksa menu Kelola Soal.
+
+SYARAT DAN BATASAN
+- Google Form harus diaktifkan sebagai Kuis dan setiap soal harus memiliki kunci jawaban serta poin.
+- Yang diimpor: pilihan ganda, dropdown, dan checkbox. Soal uraian, grid, unggah file, dan gambar stimulus tidak ikut.
+- Untuk akses paling andal, gunakan URL Form lengkap yang dapat dibuka oleh akun pemilik/deployer. Jika link forms.gle gagal, buka Form saat login sebagai pemilik, salin URL edit dari address bar, lalu gunakan URL tersebut.
+- Sistem mencegah impor ulang Form yang sama ke ujian yang sama melalui penanda di Script Properties. Jika impor gagal di tengah proses, periksa Kelola Soal sebelum mencoba lagi.
+- URL Web App disimpan di browser HP guru. Jika ganti HP/browser, tempel URL Web App sekali lagi.
+- Jangan menghapus tabel atau database Supabase lama. Jangan menjalankan file SQL migrasi ulang tanpa backup dan pemeriksaan skema.
+- Jika muncul error, kirim teks errornya saja. Jangan kirim token atau kunci rahasia.

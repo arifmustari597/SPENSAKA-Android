@@ -1,0 +1,24 @@
+PEMBATASAN 3 KALI PER MATA PELAJARAN - CBT SMPN 1 KASIMAN
+
+Fitur:
+1. Setiap siswa mendapat maksimal 3 percobaan mulai ujian untuk setiap mata pelajaran.
+2. Penghitungan berlaku lintas ujian dengan nama mata pelajaran yang sama.
+3. Pembatasan ditegakkan oleh trigger database Supabase, bukan hanya JavaScript siswa.
+4. Guru dapat membuka kembali jatah melalui menu Monitoring & Reset Login.
+5. Reset tidak menghapus riwayat attempts, jawaban, atau nilai.
+6. Melanjutkan attempt yang sudah ada tidak dihitung sebagai percobaan baru.
+
+CARA PEMASANGAN:
+1. Backup database Supabase terlebih dahulu.
+2. Buka Supabase > SQL Editor.
+3. Buka file SQL_PEMBATASAN_3_KALI_PER_MAPEL.sql, salin seluruh isinya, lalu Run satu kali.
+4. Unggah guru.html dan siswa.html dari paket ini ke hosting CBT (ganti file lama).
+5. Di halaman guru, buka Monitoring & Reset Login.
+6. Pilih ujian pada Filter ujian. Tombol Reset 3 kali akan muncul pada setiap baris siswa.
+7. Tekan tombol tersebut untuk mengatur ulang jatah siswa pada mata pelajaran ujian yang dipilih.
+
+PENTING:
+- Penghitung dimulai dari nol ketika SQL dipasang. Riwayat attempts sebelum pemasangan tidak otomatis dihitung.
+- Nama mata pelajaran harus konsisten. Contoh "Matematika" dan "matematika" dianggap sama; ejaan berbeda seperti "Matematika" dan "Matematika 7" dianggap berbeda.
+- Login akun (email/password) tidak dibatasi. Yang dibatasi adalah pembuatan percobaan saat siswa menekan Mulai Ujian, sesuai riwayat attempts CBT.
+- Jangan menghapus tabel attempts untuk mereset akses karena tabel itu menyimpan riwayat pengerjaan dan nilai.

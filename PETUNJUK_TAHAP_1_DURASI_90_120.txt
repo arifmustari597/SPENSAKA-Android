@@ -1,0 +1,31 @@
+PEMBARUAN TAHAP 1 - DURASI UJIAN 90 DAN 120 MENIT
+CBT SMP NEGERI 1 KASIMAN
+
+PERUBAHAN
+- Form pembuatan ujian guru sekarang menyediakan pilihan 90 menit atau 120 menit.
+- Guru menentukan durasi saat membuat atau mengedit ujian.
+- Durasi tersimpan pada kolom exams.duration_minutes yang sudah digunakan sistem.
+- Halaman siswa tetap membaca durasi dari data ujian, sehingga timer mengikuti pilihan guru.
+- Tombol kirim jawaban tetap mengikuti aturan yang sudah ada: muncul pada 5 menit terakhir.
+
+CARA MEMASANG
+1. Unduh dan ekstrak ZIP ini.
+2. Ganti hanya file guru.html di repositori GitHub dengan guru.html dari paket.
+3. Commit perubahan dan tunggu deployment Cloudflare Pages selesai.
+4. Buka dashboard guru di Chrome, muat ulang, lalu buat ujian percobaan.
+5. Pastikan pilihan durasi 90 dan 120 menit muncul.
+6. Buat ujian percobaan 90 menit dan cek halaman siswa menampilkan durasi 90 menit. Ulangi untuk 120 menit.
+
+CATATAN KOMPATIBILITAS
+- Database Supabase lama tidak dihapus atau diubah oleh pembaruan tahap ini.
+- Ujian lama dengan durasi selain 90/120 tetap dapat dibuka dan ditampilkan saat diedit sebagai pilihan durasi lama, tetapi saat disimpan harus memilih 90 atau 120 menit.
+- Jangan jalankan SQL migrasi tambahan hanya untuk pilihan durasi ini.
+
+STATUS INTEGRASI GOOGLE FORM
+Paket sumber yang diperiksa saat ini memiliki fitur IMPOR soal Google Form ke bank soal CBT. Itu berbeda dari menjalankan Google Form sebagai tempat siswa menjawab.
+Paket tahap 1 ini BELUM mengaktifkan Google Form di dalam halaman siswa.
+
+PENTING TENTANG TIMER GOOGLE FORM
+Timer di halaman CBT tidak dapat secara langsung memaksa Google Form lintas-domain mengirim atau menolak jawaban pada detik tertentu. Menyembunyikan iframe saat waktu habis bukan penguncian keamanan: siswa bisa saja membuka tautan Form terpisah. Penguncian per siswa membutuhkan desain integrasi khusus dan uji keamanan; penutupan penerimaan respons Google Form secara global juga bukan pengganti timer per siswa.
+
+Karena itu, jangan gunakan paket tahap 1 ini sebagai bukti bahwa ujian Google Form sudah terkunci otomatis. Lakukan uji coba sebelum ujian resmi.

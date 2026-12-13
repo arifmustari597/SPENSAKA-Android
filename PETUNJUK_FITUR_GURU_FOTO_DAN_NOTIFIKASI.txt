@@ -1,0 +1,27 @@
+PEMBARUAN SPENSAKA SMART CBT
+FOTO PROFIL GURU DAN NOTIFIKASI KEJADIAN REAL-TIME
+
+ISI PEMBARUAN
+1. Guru dapat mengunggah foto profil JPG, PNG, atau WEBP maksimal 2 MB.
+2. Foto disimpan pada bucket Supabase Storage `avatar`, di folder UID guru, dan URL-nya disimpan pada profiles.avatar_url melalui RPC khusus.
+3. Dashboard guru menampilkan notifikasi kejadian pengawasan secara real-time.
+4. Notifikasi memuat nama siswa, kelas, jenis kejadian, waktu, dan detail.
+5. Dashboard menampilkan riwayat hingga 30 kejadian terakhir; halaman Monitoring tetap menyediakan riwayat hingga 500 catatan.
+6. Halaman siswa mengirim catatan ketika tab/aplikasi ditinggalkan, jendela browser kehilangan fokus, atau mode layar penuh dihentikan saat ujian aktif. Peristiwa ini hanya indikasi untuk ditinjau, bukan bukti pasti kecurangan.
+
+CARA PEMASANGAN
+1. Backup folder proyek dan database Supabase terlebih dahulu.
+2. Buka Supabase Dashboard > SQL Editor.
+3. Jalankan seluruh isi file SQL_FITUR_GURU_FOTO_DAN_NOTIFIKASI.sql satu kali.
+4. Jika SQL berhasil, deploy file guru.html dan siswa.html dari paket ini ke hosting/repository aktif.
+5. Jangan mengubah Project URL, Publishable Key, login, atau konfigurasi CBT yang sudah ada.
+6. Login sebagai guru. Unggah foto melalui bagian Foto Profil Guru.
+7. Login sebagai siswa uji, mulai ujian, lalu pindah tab sebentar. Pastikan notifikasi muncul pada dashboard guru.
+
+CATATAN PENTING
+- Fitur memakai bucket `avatar` yang juga digunakan oleh foto profil siswa. Jangan menghapus bucket tersebut.
+- Kebijakan foto profil siswa yang telah dibuat sebelumnya tetap dipertahankan.
+- SQL menambahkan kebijakan akses: guru hanya mengelola file di folder UID miliknya; siswa hanya dapat mencatat kejadian untuk akunnya sendiri dan ujian yang memiliki attempt.
+- Supabase Realtime harus aktif untuk tabel public.exam_violations. SQL mencoba menambahkan tabel ke publication supabase_realtime.
+- Notifikasi browser sistem operasi hanya muncul jika izin notifikasi browser sudah diberikan; notifikasi di dalam dashboard tetap tampil tanpa izin tersebut.
+- Jika SQL gagal, jangan deploy file HTML dahulu. Catat pesan error dan periksa struktur tabel/policy Supabase.

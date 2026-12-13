@@ -1,0 +1,20 @@
+PAKET PEMBARUAN SPENSAKA SMART CBT SMPN 1 KASIMAN
+
+Paket ini mempertahankan struktur aplikasi dan integrasi Supabase yang ada, serta memperbaiki impor Word, stimulus, gambar, dan penilaian Benar/Salah Tabel.
+
+LANGKAH AMAN:
+1. Cadangkan repositori GitHub dan database Supabase terlebih dahulu.
+2. Ganti guru.html dan siswa.html dengan file dari folder cbt_hybrid_work.
+3. Pertahankan index.html, logo_SMPN1_Kasiman.png, folder supabase, apps-script, dan konfigurasi proyek yang ada.
+4. Pastikan Supabase Storage memiliki bucket question-images dan akun guru memiliki izin upload. Fungsi upload gambar manual pada dashboard guru juga menggunakan bucket ini.
+5. Commit/push ke GitHub dan tunggu deployment Cloudflare Pages selesai.
+6. Uji login guru, login siswa, impor Word, tampilan gambar, PG, PGK, BST, dan nilai pada ujian percobaan.
+7. Jangan mengimpor ulang ke ujian aktif sebelum simulasi berhasil.
+
+SQL:
+- MIGRASI_CBT_SMPN1_KASIMAN.sql sudah memuat jenis true_false_table dan pembagian skor per baris.
+- SQL_BENAR_SALAH_TABEL.sql tersedia sebagai skrip terpisah untuk pembaruan khusus. Jangan jalankan dua skrip secara berulang tanpa memeriksa kondisi database.
+- Jangan mengubah URL, publishable key, secret, atau proyek Supabase yang sudah digunakan.
+
+PEMBARUAN FITUR GURU (FOTO PROFIL & NOTIFIKASI)
+Untuk mengaktifkan foto profil guru dan notifikasi kejadian real-time, ikuti PETUNJUK_FITUR_GURU_FOTO_DAN_NOTIFIKASI.txt. Jalankan SQL_FITUR_GURU_FOTO_DAN_NOTIFIKASI.sql terlebih dahulu, kemudian deploy guru.html dan siswa.html.

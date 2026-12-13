@@ -1,0 +1,28 @@
+PEMBARUAN INTEGRASI CBT + GOOGLE FORM (SISWA)
+CBT SMP NEGERI 1 KASIMAN
+
+FITUR
+1. Guru menghubungkan satu Google Form ke satu ujian melalui menu Google Form > Simpan tautan saja.
+2. Siswa login ke CBT, memilih ujian, lalu Google Form ditampilkan di halaman CBT.
+3. Siswa mengerjakan dan menekan tombol Kirim pada Google Form.
+4. Timer CBT tetap tampil mengikuti durasi ujian (90 atau 120 menit).
+5. Tombol konfirmasi di CBT muncul pada 5 menit terakhir. Siswa menekan tombol itu setelah mengirim Google Form.
+6. Jika waktu CBT habis, tampilan formulir ditutup pada halaman CBT.
+
+CARA MEMASANG
+1. Backup repositori GitHub terlebih dahulu jika diperlukan.
+2. Jalankan file SQL_INTEGRASI_GOOGLE_FORM_SISWA.sql satu kali di Supabase > SQL Editor > Run.
+3. Ganti file siswa.html dan guru.html di repositori dengan file dari paket ini. File guru.html tidak diubah fiturnya; tetap disertakan agar paket lengkap.
+4. Commit perubahan dan tunggu Cloudflare Pages selesai deploy.
+5. Di Dashboard Guru > Google Form, pilih ujian, masukkan URL Google Form (utamakan URL penuh https://docs.google.com/forms/d/e/.../viewform), isi nama formulir jika perlu, lalu tekan Simpan tautan saja.
+6. Pastikan ujian sudah dipublikasikan dan jadwalnya aktif.
+7. Uji dengan akun siswa percobaan: login > pilih ujian > pastikan Google Form tampil > isi satu respons percobaan > tekan Kirim pada Google Form.
+8. Setelah berhasil mengirim di Google Form, gunakan tombol konfirmasi CBT saat tombol tersebut muncul pada 5 menit terakhir.
+
+CATATAN PENTING
+- Google Form harus mengizinkan akun siswa membukanya. Jika Form dibatasi domain tertentu, siswa harus login dengan akun Google yang diizinkan.
+- Google Forms dapat menolak tampil di dalam iframe pada kondisi/jenis akun tertentu. Tombol "Jika formulir tidak tampil, buka Google Form" disediakan sebagai jalur cadangan.
+- Timer CBT hanya mengatur tampilan halaman CBT. Browser tidak dapat memaksa Google Form eksternal menolak pengiriman setelah batas waktu. Siswa yang membuka link Form di tab lain mungkin masih dapat mengirim setelah waktu habis.
+- CBT tidak dapat membaca secara otomatis apakah tombol Kirim Google Form benar-benar ditekan. Konfirmasi siswa di CBT bukan bukti teknis pengiriman. Guru tetap perlu memeriksa respons Google Form/Google Sheets.
+- Data jawaban Google Form tetap disimpan oleh Google, bukan di tabel answers Supabase. Database CBT lama tidak dihapus.
+- Jangan langsung gunakan untuk ujian resmi 800 siswa sebelum uji coba dengan beberapa akun/perangkat dan pemeriksaan kapasitas Google Workspace/Google Forms.

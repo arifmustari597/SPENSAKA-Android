@@ -1,0 +1,102 @@
+PAKET PEMBARUAN CBT SMPN 1 KASIMAN
+
+ISI PAKET
+- index.html
+- guru.html
+- siswa.html
+- logo_SMPN1_Kasiman.png
+- MIGRASI_CBT_SMPN1_KASIMAN.sql
+- template_impor_soal_CBT_SMPN1_Kasiman.docx
+
+FITUR YANG DITAMBAHKAN
+1. Pilihan ganda (PG).
+2. Pilihan ganda kompleks (PGK).
+3. Benar/salah (BS).
+4. Tombol hapus ujian di dashboard guru menghapus data ujian terkait melalui fungsi database yang memeriksa kepemilikan guru.
+4. Koreksi otomatis dilakukan di Supabase saat siswa mengumpulkan ujian.
+5. Halaman siswa tidak menampilkan nilai setelah ujian.
+6. Dashboard guru mengambil rekap nilai melalui RPC cbt_teacher_results.
+7. Kunci jawaban guru diambil melalui RPC cbt_teacher_answer_key.
+8. Unduh template Word dan impor .docx ke bank soal.
+
+
+PERBAIKAN PIN GURU (VERSI PEMBARUAN)
+- Login guru tetap diverifikasi menggunakan email dan kata sandi Supabase.
+- Jika PIN perangkat lama dianggap salah, setelah login akun guru yang benar pilih tombol "Lupa PIN? Atur ulang PIN" pada jendela PIN.
+- Buat PIN baru 6 angka dan ulangi konfirmasi. PIN hanya direset pada perangkat/browser tersebut; data ujian dan akun Supabase tidak dihapus.
+- Tombol reset hanya tersedia setelah akun guru berhasil diverifikasi, sehingga bukan pengganti kata sandi akun guru.
+
+LANGKAH PEMASANGAN
+1. Backup database Supabase terlebih dahulu.
+2. Buka Supabase > SQL Editor.
+3. Salin seluruh isi MIGRASI_CBT_SMPN1_KASIMAN.sql, tempel ke editor, lalu klik Run satu kali. Migrasi ini mencakup RPC hapus ujian dari dashboard guru.
+4. Tunggu sampai seluruh perintah berhasil. Jika ada error, jangan lanjut deploy sebelum error diperbaiki.
+5. Unggah seluruh isi paket ke Cloudflare Pages sebagai deployment baru.
+6. Uji dengan akun guru dan akun siswa percobaan.
+7. Buat ujian percobaan, tambahkan satu soal dari setiap jenis, lalu terbitkan.
+8. Kerjakan ujian dari akun siswa. Tombol kumpulkan manual tidak ditampilkan; saat timer habis jawaban dikirim otomatis. Pastikan muncul tulisan JAWABAN SUDAH TERKIRIM.
+9. Masuk kembali sebagai guru dan buka menu rekap hasil untuk memeriksa nilai.
+10. Coba unduh template Word, isi dokumen .docx, lalu impor ke ujian percobaan.
+11. Buka menu Hasil Ujian, muat rekap, lalu klik Unduh nilai (CSV/Excel) untuk mengunduh rekap yang dapat dibuka di Excel.
+
+FORMAT IMPOR WORD
+[PG]
+Pertanyaan: Teks pertanyaan
+A. Pilihan A
+B. Pilihan B
+C. Pilihan C
+D. Pilihan D
+Kunci: B
+Nilai: 1
+
+[PGK]
+Pertanyaan: Teks pertanyaan
+A. Pilihan A
+B. Pilihan B
+C. Pilihan C
+D. Pilihan D
+Kunci: A, C
+Nilai: 2
+
+[BS]
+Pernyataan: Teks pernyataan
+Kunci: Benar
+Nilai: 1
+
+CATATAN KEAMANAN DAN PENGUJIAN
+- Fungsi penilaian memeriksa bahwa pengguna yang mengumpulkan adalah pemilik attempt.
+- Fungsi rekap nilai dan pembacaan kunci memeriksa bahwa pengguna adalah pembuat ujian (exams.created_by).
+- Migrasi membatasi hak SELECT attempts agar kolom score tidak dapat dibaca langsung melalui API tabel oleh siswa.
+- Migrasi menghapus hak SELECT langsung answer_keys; halaman guru menggunakan RPC.
+- Kebijakan RLS yang sudah ada pada tabel exams, questions, attempts, answer_keys, dan profiles tetap harus diuji. Migrasi tidak dapat mengonfirmasi konfigurasi RLS aktual proyek Supabase.
+- Pembacaan dokumen Word memakai pustaka Mammoth dari CDN, sehingga browser guru memerlukan koneksi internet saat impor.
+- Paket ini belum dipasang ke akun Cloudflare atau Supabase pengguna. Pengujian akhir harus dilakukan di proyek tersebut.
+
+CATATAN PENGUMPULAN DAN UNDUH NILAI
+- Siswa tidak melihat tombol kumpulkan manual. Sistem mengirim jawaban otomatis saat timer mencapai nol. Pastikan halaman tetap terbuka dan koneksi internet aktif hingga pesan JAWABAN SUDAH TERKIRIM muncul.
+- Tombol Unduh nilai berada di menu Hasil Ujian guru. File CSV dapat dibuka dengan Microsoft Excel atau Google Sheets.
+- Integrasi Google Form yang ada pada paket saat ini menyimpan tautan Form dan menerima nilai dari Google Sheets melalui Apps Script; menempelkan URL Google Form saja tidak dapat membaca/menyalin daftar pertanyaan secara otomatis. Untuk memasukkan soal ke bank soal CBT, gunakan impor Word yang tersedia atau perlu integrasi Google Apps Script khusus dengan izin pemilik Form.
+
+
+PERBAIKAN SIMPAN DAN HAPUS UJIAN
+1. Unggah ulang file guru.html dari ZIP ini ke repositori GitHub, menggantikan guru.html lama.
+2. Untuk mengaktifkan tombol Hapus Ujian, buka Supabase > SQL Editor > New query.
+3. Buka file PERBAIKAN_HAPUS_UJIAN.sql dari ZIP ini, salin seluruh isinya ke SQL Editor, lalu tekan Run.
+4. Kembali ke aplikasi Guru CBT, muat ulang halaman, lalu masuk kembali.
+5. Uji membuat satu ujian percobaan. Pastikan pesan berhasil muncul dan ujian terlihat di daftar.
+6. Uji hapus hanya pada ujian percobaan terlebih dahulu.
+Catatan: fungsi hapus menghapus ujian milik guru yang sedang login beserta soal, kunci jawaban, percobaan/nilai, dan integrasi terkait. Tindakan ini permanen.
+
+
+FITUR IMPOR URL GOOGLE FORM
+Lihat PETUNJUK_IMPOR_GOOGLE_FORM.txt. Impor memakai Apps Script terikat pada Form dan Edge Function Supabase yang aman. URL yang ditempel saja tidak dapat membaca soal secara otomatis.
+
+
+PEMBARUAN PENGAMANAN WAKTU:
+Tombol KIRIM JAWABAN muncul otomatis pada lima menit terakhir. Siswa dapat mengirim setelah konfirmasi; jika tidak, sistem mengirim otomatis saat waktu habis. Terapkan migrasi SQL dan perbarui halaman siswa sesuai PETUNJUK_PENGAMANAN_WAKTU.txt.
+
+
+PEMBARUAN REKAP HASIL (VERSI 21 NOVEMBER 2026)
+- Rekap nilai CBT dan Google Form sekarang dimuat bertahap per 500 baris sampai seluruh data terbaca.
+- Tidak berhenti pada 500 peserta; 800 atau lebih dapat dimuat selama data tersedia dan hak akses Supabase mengizinkan.
+- Setelah memuat seluruh data, gunakan tombol Unduh nilai / Unduh hasil Google Form untuk menyimpan CSV yang dapat dibuka di Excel.

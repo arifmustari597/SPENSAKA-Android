@@ -1,0 +1,16 @@
+FITUR ALARM PELANGGARAN CBT SPENSAKA
+
+Perubahan:
+1. HP siswa yang mencatat pelanggaran akan mengeluarkan bunyi peringatan singkat. Siswa lain tidak ikut berbunyi.
+2. Dashboard guru/admin pada guru.html mengeluarkan bunyi saat menerima catatan pelanggaran baru melalui Supabase Realtime.
+3. Tidak ada perubahan pada tabel/database atau struktur login. Fitur menggunakan tabel exam_violations yang sudah ada.
+
+Pemasangan:
+- Ganti guru.html dan siswa.html pada proyek Cloudflare Pages dengan file dari folder cbt_hybrid_work.
+- File lain dan SQL tidak perlu diganti jika fitur notifikasi/monitoring sebelumnya sudah berjalan.
+- Pastikan proyek Supabase mengaktifkan Realtime untuk tabel public.exam_violations.
+
+Catatan penting:
+- Browser HP biasanya mengizinkan audio setelah pengguna berinteraksi dengan halaman (login guru atau mulai ujian siswa).
+- Jika browser dibisukan, HP mode senyap, tab ditutup, atau sistem membatasi aktivitas latar belakang, bunyi mungkin tidak terdengar.
+- Deteksi perpindahan aplikasi/tab dan keluar layar penuh merupakan indikator untuk ditinjau guru, bukan bukti pasti kecurangan.

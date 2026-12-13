@@ -1,0 +1,1 @@
+Logo sekolah sudah ditanam langsung di dalam siswa.html (embedded), sehingga tidak perlu mengunggah file logo terpisah. Cukup gunakan siswa.html hasil perbaikan ini; alamat sekolah tampil tepat di bawah logo.

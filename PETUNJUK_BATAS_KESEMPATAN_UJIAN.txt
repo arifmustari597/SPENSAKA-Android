@@ -1,0 +1,13 @@
+FITUR BATAS KESEMPATAN MASUK UJIAN
+
+1. Cadangkan database Supabase dan repositori GitHub.
+2. Buka Supabase > SQL Editor.
+3. Jalankan seluruh isi SQL_BATAS_KESEMPATAN_UJIAN.sql satu kali.
+4. Unggah guru.html dan siswa.html yang ada di folder cbt_hybrid_work ke repositori GitHub, menggantikan file lama.
+5. Tunggu deployment Cloudflare Pages selesai.
+6. Uji dengan akun siswa percobaan: masuk ke ujian, keluar, lalu masuk kembali. Kesempatan harus berkurang setiap kali masuk atau melanjutkan ujian.
+7. Di halaman guru buka menu Kesempatan Ujian. Pilih ujian dan akun siswa, lalu ubah batas, tambah kesempatan, atau reset hitungan.
+
+Aturan: batas awal 5 kali per akun per ujian. Setiap siswa keluar lalu masuk kembali ke ujian memakai satu kesempatan. Jika habis, ujian tersebut terkunci untuk siswa itu. Guru dapat menambah kesempatan atau mereset hitungan per akun dan per ujian.
+
+PENTING: Jangan deploy sebelum SQL berhasil dijalankan. Jika RPC belum tersedia, halaman siswa sengaja menolak memulai ujian agar batas tidak dapat dilewati.

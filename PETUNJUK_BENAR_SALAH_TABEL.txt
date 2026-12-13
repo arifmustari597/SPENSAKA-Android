@@ -1,0 +1,9 @@
+PERBAIKAN BENAR/SALAH TABEL SPENSAKA CBT
+
+- Tampilan Benar/Salah Tabel tetap berbentuk tabel dengan kolom No., Pernyataan, Benar, dan Salah.
+- Impor Word menerima [BST] dengan pernyataan A., A), atau Pernyataan A: sampai D:.
+- Kunci ditulis berurutan B/S, contoh: Kunci: B, S, B.
+- Nilai default soal adalah 3 poin. Nilai dibagi rata ke tiap baris pernyataan; jawaban benar per baris memperoleh bagian nilainya.
+- Bacaan, stimulus, dan gambar yang ditempel di Word ikut diimpor; gambar disimpan pada bucket Supabase question-images.
+
+Uji dahulu pada ujian percobaan. Jangan hapus soal ujian aktif sebelum hasil impor baru dipastikan benar.

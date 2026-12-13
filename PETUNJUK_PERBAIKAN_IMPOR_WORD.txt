@@ -1,0 +1,31 @@
+PERBAIKAN IMPOR WORD – SPENSAKA SMART CBT SMPN 1 KASIMAN
+
+Pembaruan:
+- Impor .docx membaca teks bacaan dan stimulus.
+- Gambar yang ditempel langsung di Word diunggah ke Supabase Storage bucket question-images.
+- Gambar stimulus ditampilkan pada halaman siswa.
+- Mendukung [PG], [PGK], [BS], dan [BST].
+- [BST] menerima label A., A), serta Pernyataan A: sampai D:.
+- Setiap soal hasil impor bernilai tetap 3 poin. Baris Nilai: lama tidak mengubah standar ini.
+- Nilai [BST] dibagi rata ke setiap pernyataan.
+- HTML hasil Word disanitasi sebelum ditampilkan kepada siswa.
+
+PENTING:
+1. Bucket Supabase bernama question-images harus tersedia, public untuk membaca gambar, dan mengizinkan akun guru mengunggah.
+2. Jika bucket belum tersedia atau upload ditolak, periksa SQL_STORAGE_GAMBAR_WORD.sql. Jalankan hanya setelah memastikan fungsi public.is_teacher() tersedia di proyek.
+3. Maksimal 5 MB per gambar dan 20 gambar tertanam per dokumen.
+4. Uji pada ujian percobaan terlebih dahulu.
+
+PEMASANGAN:
+1. Cadangkan repositori GitHub dan database Supabase.
+2. Ganti guru.html dan siswa.html dengan versi dari paket ini.
+3. Pertahankan index.html, logo, folder supabase, apps-script, dan konfigurasi proyek.
+4. Commit/push ke GitHub dan tunggu Cloudflare Pages selesai deploy.
+5. Impor dokumen Word pada ujian percobaan.
+6. Periksa soal di dashboard guru dan lakukan simulasi login siswa.
+
+CATATAN DATABASE:
+- MIGRASI_CBT_SMPN1_KASIMAN.sql kini mengenali true_false_table dan penilaian parsial per baris.
+- Jangan menjalankan ulang migrasi pada database aktif tanpa backup dan pemeriksaan skema.
+- Jika jenis soal tabel dan fungsi cbt_submit_exam sudah benar, tidak perlu menjalankan SQL hanya untuk mengganti file HTML.
+- Jangan menghapus atau mengganti proyek Supabase yang sudah digunakan.

@@ -1,0 +1,10 @@
+PENAMBAHAN PILIHAN JENJANG KELAS
+
+1. Cadangkan/unduh proyek CBT yang sedang dipakai.
+2. Buka Supabase > SQL Editor.
+3. Buka file SQL_JENJANG_UJIAN_7_8_9.sql dari ZIP ini, salin seluruh isinya, lalu jalankan (Run).
+4. Unggah/ganti file guru.html dan siswa.html dari folder cbt_hybrid_work ke hosting Cloudflare Pages/Workers sesuai cara deployment proyek Anda.
+5. Muat ulang dashboard guru. Saat membuat atau mengedit ujian, pilih Kelas 7, 8, atau 9.
+6. Siswa dengan data kelas seperti 7A/7B otomatis masuk jenjang 7; 8A/8B ke jenjang 8; 9A/9B ke jenjang 9.
+
+Catatan: Ujian lama yang belum memiliki jenjang (NULL) tetap ditampilkan kepada semua siswa agar ujian lama tidak hilang. Edit ujian lama dan pilih jenjangnya untuk membatasi peserta.

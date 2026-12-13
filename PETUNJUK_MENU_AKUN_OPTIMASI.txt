@@ -1,0 +1,24 @@
+PEMBARUAN MENU AKUN SISWA DAN OPTIMASI CBT
+
+Menu baru "Kelola Akun" menampilkan akun yang dibuat di Supabase Authentication, secara bertahap (maksimal 100 akun per halaman). Menu menyediakan Reset password dan Hapus akun. Daftar ini membaca Auth Users melalui Edge Function aman; akun guru dikecualikan.
+
+PENTING: Mengunggah file HTML saja TIDAK cukup. Edge Function harus dideploy dan secret service role harus dipasang di Supabase. Jangan pernah memasukkan service_role key ke HTML/browser.
+
+LANGKAH:
+1. Backup repository dan database.
+2. Ganti guru.html dari paket ini di repository hosting.
+3. Di Supabase > Edge Functions, buat fungsi bernama manage-student-accounts, lalu tempel isi supabase/functions/manage-student-accounts/index.ts dan deploy.
+4. Pada pengaturan Secrets fungsi, pastikan SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY tersedia. Service role key hanya disimpan sebagai secret server.
+5. Di Supabase SQL Editor, jalankan OPTIMASI_1000_SISWA_INDEX.sql.
+6. Buka ulang dashboard guru, login, pilih menu Kelola Akun, lalu tekan Muat akun siswa.
+
+Catatan daftar login:
+- Sistem menampilkan akun dari Supabase Auth, bukan hanya roster CSV.
+- Kolom nama/kelas dibaca dari profiles (full_name, class_name) atau metadata Auth.
+- Filter pencarian diterapkan pada halaman yang sedang dimuat.
+- Reset password mensyaratkan minimal 8 karakter.
+- Hapus akun bersifat permanen dan tidak dapat dibatalkan. Pastikan identitas siswa benar sebelum konfirmasi.
+- Relasi data ujian/attempts perlu ditinjau sebelum menghapus siswa; backup dulu.
+
+OPTIMASI:
+Paket ini mengurangi beban awal dengan pagination daftar akun dan menambahkan indeks untuk query yang sering dipakai. Ini bukan jaminan absolut 1.000 siswa serentak tanpa lambat. Lakukan simulasi beban; kapasitas paket Supabase, kebijakan RLS, ukuran soal/gambar, serta jaringan sekolah tetap menentukan.

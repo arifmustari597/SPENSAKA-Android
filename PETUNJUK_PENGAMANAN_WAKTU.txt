@@ -1,0 +1,34 @@
+PETUNJUK PEMBARUAN PENGAMANAN WAKTU CBT SMPN 1 KASIMAN
+
+FITUR
+1. Tombol KIRIM JAWABAN disembunyikan selama sisa waktu masih lebih dari 5 menit.
+2. Tombol muncul otomatis ketika sisa waktu 5 menit atau kurang.
+3. Siswa boleh mengirim jawaban pada periode 5 menit terakhir setelah konfirmasi.
+4. Jika siswa tidak menekan tombol, jawaban dikirim otomatis saat timer mencapai 00:00.
+5. Pemeriksaan waktu pengumpulan dilakukan oleh Supabase menggunakan waktu server.
+6. Waktu mulai attempt baru ditetapkan oleh server Supabase.
+
+CARA MEMASANG
+1. Cadangkan database Supabase terlebih dahulu.
+2. Buka Supabase > SQL Editor.
+3. Buka file MIGRASI_CBT_SMPN1_KASIMAN.sql dari paket ini, salin seluruh isinya, lalu jalankan.
+   Pastikan skema tabel sesuai paket CBT. Jangan jalankan pada database produksi tanpa backup.
+4. Unggah/pasang ulang berkas siswa.html dan berkas lain dari paket ke hosting website CBT.
+5. Jika memakai APK Android yang membuka website CBT, tutup lalu buka kembali aplikasi.
+   Jika APK menyimpan halaman secara offline/cache, buat APK baru setelah website diperbarui.
+6. Uji dengan akun siswa percobaan dan ujian berdurasi pendek.
+
+CARA UJI
+- Saat sisa waktu lebih dari 5 menit: tombol KIRIM JAWABAN tidak tampil.
+- Saat sisa waktu 5 menit atau kurang: tombol tampil.
+- Tekan tombol, konfirmasi, lalu pastikan muncul pesan JAWABAN SUDAH TERKIRIM.
+- Jika tidak ditekan, pastikan sistem mengirim otomatis saat waktu 00:00.
+- Pengumpulan sebelum lima menit terakhir harus ditolak oleh Supabase.
+
+CATATAN
+- Berlaku untuk tabel public.exams (duration_minutes), public.attempts (started_at,
+  submitted_at, responses) dan RPC cbt_submit_exam dari paket ini.
+- Pastikan RLS dan hak akses Supabase sesuai petunjuk paket.
+- Pengiriman akhir memerlukan koneksi internet. Siswa sebaiknya tidak menutup halaman
+  sampai pesan jawaban terkirim muncul.
+- Jika website dan APK memakai salinan halaman berbeda, keduanya harus diperbarui.

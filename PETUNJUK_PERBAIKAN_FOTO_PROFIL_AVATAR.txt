@@ -1,0 +1,31 @@
+PEMBARUAN FOTO PROFIL SISWA - BUCKET AVATAR
+
+Perbaikan:
+1. Upload foto menggunakan bucket bernama persis "avatar".
+2. File disimpan pada folder UID siswa: UID/profil.ext.
+3. URL foto disimpan melalui RPC set_student_avatar_url.
+4. Saat siswa login kembali, halaman membaca avatar_url dari profiles dan menampilkan foto tersimpan.
+5. Tidak mengubah login, pendaftaran akun, soal, ujian, timer, maupun nilai.
+
+CARA PEMASANGAN
+1. Backup proyek dan database terlebih dahulu.
+2. Buka Supabase Dashboard > SQL Editor.
+3. Buka file SQL_FOTO_PROFIL_SISWA.sql dari paket ini, salin seluruh isinya, lalu jalankan satu kali.
+4. Ganti file siswa.html pada proyek/hosting dengan siswa.html dari paket ini. Jangan mengganti guru.html atau file lain.
+5. Deploy/publish pembaruan.
+6. Uji dengan satu akun siswa: login > pilih foto JPG/PNG/WEBP maksimal 2 MB > Simpan Foto Profil.
+7. Keluar, lalu login kembali dengan akun siswa yang sama. Foto harus tetap muncul.
+
+PEMERIKSAAN DI SUPABASE
+Storage > Buckets harus menampilkan bucket "avatar".
+Setelah upload, file ada di dalam folder UID siswa.
+Tabel public.profiles pada baris siswa tersebut memiliki kolom avatar_url berisi URL foto.
+
+CATATAN
+- Jangan menghapus bucket lama "cbt-student-photos" jika sudah berisi data. Perbaikan ini menggunakan bucket baru "avatar".
+- Foto dalam bucket lama tidak dipindahkan otomatis.
+- Jika SQL gagal, jangan lanjut mengganti file. Simpan pesan error untuk diperiksa.
+
+PENTING: ID bucket Supabase memakai format huruf kecil; paket V2 menggunakan nama teknis `avatar` (bukan `Avatar`). Jika sebelumnya membuat bucket bernama `Avatar`, jangan dihapus dulu; paket ini membuat/menggunakan bucket `avatar`.
+
+PENTING PEMASANGAN: Ekstrak ZIP terlebih dahulu. Buka folder cbt_hybrid_work, lalu ganti hanya file siswa.html pada folder proyek/hosting yang aktif. Jangan mengunggah ZIP sebagai pengganti file HTML. Jalankan SQL_FOTO_PROFIL_SISWA.sql sebelum pengujian.

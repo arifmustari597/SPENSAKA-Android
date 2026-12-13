@@ -1,0 +1,26 @@
+CATATAN PERBAIKAN PAKET SPENSAKA SMART CBT
+
+Berkas utama yang diperbarui:
+- guru.html: pembaca Word memakai konversi HTML Mammoth, mengambil gambar tertanam, mengunggah gambar ke bucket question-images, mendukung label BST Pernyataan A:, dan menetapkan nilai impor 3 poin.
+- siswa.html: merender bacaan/stimulus HTML dengan DOMPurify, menampilkan gambar tertanam, serta mempertahankan tabel Benar/Salah.
+- template_impor_soal_CBT_SMPN1_Kasiman.docx: instruksi gambar dan standar 3 poin diperbarui.
+- MIGRASI_CBT_SMPN1_KASIMAN.sql: constraint menerima true_false_table dan fungsi pengumpulan ujian menghitung skor parsial per baris.
+- SQL_STORAGE_GAMBAR_WORD.sql: opsi pembuatan bucket dan kebijakan upload gambar.
+
+Berkas lama yang dipertahankan:
+- index.html dan logo sekolah
+- fungsi Supabase Edge yang sudah ada
+- Apps Script Google Form
+- berkas SQL, petunjuk, dan konfigurasi lain yang tidak perlu diganti
+
+Batasan/persyaratan:
+- Gambar Word maksimal 5 MB per gambar, maksimal 20 gambar per dokumen.
+- Bucket question-images harus ada dan dapat dibaca publik; upload dibatasi ke guru.
+- SQL migrasi jangan dijalankan ulang pada database aktif tanpa backup dan pemeriksaan.
+- Paket diuji dengan pemeriksaan sintaks JavaScript dan contoh parser PG/BST. Pengujian live ke Supabase/Cloudflare memerlukan akun dan lingkungan proyek pemilik.
+
+
+PEMBARUAN LANJUTAN 08-12-2026
+- Pembacaan judul stimulus kini menerima format 'STIMULUS: isi bacaan' satu baris maupun judul terpisah.
+- Gambar yang melekat pada pernyataan [BST] kini ditampilkan di sel Pernyataan pada tabel siswa (sebelumnya URL sudah disimpan tetapi belum dirender pada tabel).
+- File index.html, konfigurasi Supabase, Edge Functions, dan aset lain tetap dipertahankan.

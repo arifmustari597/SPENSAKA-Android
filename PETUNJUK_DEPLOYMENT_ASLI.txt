@@ -1,0 +1,23 @@
+PAKET DEPLOYMENT CLOUDFLARE PAGES - CBT SMPN 1 KASIMAN
+
+ISI FOLDER:
+- index.html : halaman depan portal
+- guru.html  : dashboard guru (file sumber CBT_SMP_Guru.html)
+- siswa.html : login dan halaman pengerjaan ujian (file sumber CBT_SMP_Siswa_Exambro.html)
+- logo_SMPN1_Kasiman.png : logo yang digunakan halaman siswa dan portal
+
+CARA UNGGAH:
+1. Buka Cloudflare Dashboard dan masuk ke Workers & Pages > Create > Pages.
+2. Pilih Direct Upload / Upload assets (nama menu dapat berubah).
+3. Unggah ZIP ini atau folder hasil ekstraksi sesuai pilihan dashboard.
+4. Setelah deployment berhasil, buka URL *.pages.dev yang diberikan Cloudflare.
+5. Uji halaman depan, login guru, login siswa, dan alur ujian menggunakan akun/ujian percobaan.
+
+PENTING SEBELUM UJIAN RESMI:
+- Paket ini hanya menyiapkan file website statis. Website belum dipublikasikan ke akun Cloudflare sekolah.
+- Kedua halaman menggunakan proyek Supabase yang telah tertulis di file HTML dan publishable key.
+- Publishable key memang digunakan di browser; JANGAN menambahkan service_role/secret key ke HTML.
+- SQL_PENDAFTARAN_AKUN_SISWA.sql dan MIGRASI_CBT_PENGERJAAN_UJIAN.sql dari ZIP sumber harus ditinjau dan dijalankan di Supabase sesuai panduan sebelum fitur terkait digunakan.
+- Struktur database dasar, kebijakan RLS yang sudah ada, akun guru/siswa, Storage bucket question-images, serta integrasi Google Form belum dapat diverifikasi hanya dari ZIP.
+- Uji seluruh alur dengan akun siswa percobaan. Pastikan daftar ujian, mulai/lanjut ujian, penyimpanan jawaban, pengumpulan, dan nilai berjalan sebelum digunakan sungguhan.
+- Exambro tidak otomatis menjamin penguncian aplikasi lain; hal itu bergantung pada kemampuan dan pengaturan aplikasi Exambro yang digunakan.

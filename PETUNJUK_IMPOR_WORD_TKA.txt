@@ -1,0 +1,18 @@
+PETUNJUK IMPOR WORD TKA – SPENSAKA CBT
+
+1. Pilih ujian pada halaman Guru > Kelola Soal.
+2. Pada bagian Impor Soal dari Word, pilih dokumen .docx.
+3. Gunakan template_impor_soal_CBT_SMPN1_Kasiman.docx.
+4. Jenis soal: [PG], [PGK], [BS], dan [BST].
+5. Untuk [BST], tulis stimulus setelah Pertanyaan:, lalu 2–4 pernyataan dengan label A., B., C., D. atau Pernyataan A: sampai Pernyataan D:.
+6. Kunci [BST] ditulis berurutan menggunakan B/S, contoh: Kunci: B,S,B.
+7. Nilai default setiap soal 3. Jika Nilai: dicantumkan, nilai itu yang digunakan. Nilai [BST] dibagi rata ke seluruh pernyataan.
+8. Gambar yang ditempel langsung di Word ikut diimpor ke bucket Supabase question-images.
+9. Klik Impor ke bank soal. Periksa hasilnya di halaman guru dan simulasi siswa.
+
+Jika bucket belum ada, lihat SQL_STORAGE_GAMBAR_WORD.sql. Jalankan hanya setelah memastikan fungsi public.is_teacher() tersedia.
+
+Persyaratan gambar:
+- Bucket question-images harus tersedia di Supabase.
+- Akun guru harus diizinkan mengunggah ke bucket tersebut.
+- Maksimal 5 MB per gambar dan 20 gambar per dokumen.
