@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123b78">
-<title>Login Siswa – CBT SMPN 1 Kasiman</title>
+<meta name="application-name" content="CBT SISWA SPENSAKA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CBT SISWA SPENSAKA">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>CBT SISWA SPENSAKA</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#eaf2ff,#f8fbff);font:15px "Segoe UI",Arial,sans-serif;color:#172554}
 header{background:linear-gradient(115deg,#071d49,#1765e8);color:white;padding:22px 16px;text-align:center}header .logo{display:block;width:96px;height:96px;max-width:30vw;object-fit:contain;margin:0 auto 9px;padding:5px;background:#fff;border:1px solid #dbeafe;border-radius:14px}header .school-address{margin:0 auto 10px;color:#dbeafe;font-size:12px;line-height:1.5;font-weight:500}
@@ -127,6 +134,12 @@ async function enterStudent(userId){
  const {data:p,error:pe}=await sb.from('profiles').select('id,full_name,role,student_code,class_name,avatar_url').eq('id',userId).maybeSingle();
  if(pe)throw new Error('Profil siswa tidak dapat dibaca: '+pe.message+'. Periksa SQL trigger dan kebijakan akses profiles.');
  if(!p||p.role!=='student')throw new Error('Profil siswa belum terbentuk. Jalankan SQL_PENDAFTARAN_AKUN_SISWA.sql di Supabase.');
+ // Hitung setiap login siswa yang berhasil, termasuk saat aplikasi Android ditutup lalu dibuka lagi.
+ // RPC berjalan atomik di Supabase sehingga dua login bersamaan tidak dapat melewati batas.
+ const {data:loginGate,error:loginGateError}=await sb.rpc('cbt_student_consume_global_login');
+ if(loginGateError){await sb.auth.signOut();throw new Error('Pemeriksaan batas login CBT gagal: '+loginGateError.message+'. Jalankan SQL_RESET_LOGIN_CBT_3_KALI.sql versi terbaru di Supabase.')}
+ if(!loginGate?.allowed){await sb.auth.signOut();throw new Error('Batas login CBT sudah tercapai (3/3). Hubungi guru untuk Reset Login CBT.')}
+ status('Login berhasil. Pemakaian login CBT: '+(Number(loginGate.login_count)||1)+'/3.');
  student={...p,
   full_name:p.full_name||meta.full_name||'Siswa',
   student_code:p.student_code||meta.student_code||'',
@@ -396,6 +409,14 @@ $('uploadPhotoBtn').onclick=async()=>{
  finally{$('uploadPhotoBtn').disabled=false;}
 };
 
-$('logoutBtn').onclick=async()=>{if(sb)await sb.auth.signOut();clearInterval(timerHandle);clearTimeout(saveHandle);student=null;$('studentArea').classList.add('hidden');$('playerArea').classList.add('hidden');$('submittedArea').classList.add('hidden');$('loginCard').classList.remove('hidden');$('password').value='';status('Anda sudah keluar.');};
+$('logoutBtn').onclick=async()=>{const btn=$('logoutBtn');btn.disabled=true;try{if(sb)await sb.auth.signOut();status('Anda berhasil keluar. Setiap login berikutnya akan dihitung sebagai satu kesempatan login.');}catch(e){status('Gagal keluar: '+e.message,true);return}finally{btn.disabled=false}clearInterval(timerHandle);clearTimeout(saveHandle);clearInterval(studentHeartbeatHandle);student=null;$('studentArea').classList.add('hidden');$('playerArea').classList.add('hidden');$('submittedArea').classList.add('hidden');$('loginCard').classList.remove('hidden');$('password').value='';};
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw-siswa.js', {scope: '/'})
+      .catch(err => console.warn('Pendaftaran aplikasi siswa gagal:', err));
+  });
+}
 </script>
 </body></html>
