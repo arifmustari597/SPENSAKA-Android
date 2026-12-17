@@ -246,16 +246,34 @@ $('registerBtn').onclick=async()=>{
  finally{$('registerBtn').disabled=false}
 };
 let activeExam=null, activeAttempt=null, examQuestions=[], answers={}, questionIndex=0, timerHandle=null, saveHandle=null, deadlineMs=0, submitting=false, externalFormMode=false, externalFormUrl='';
-let lastViolationAt=0,visibilityEventLock=false;
-async function recordStudentEvent(eventType,details){
+// Pengawasan ujian: catat saat CBT tidak lagi terlihat/aktif. Setiap jenis kejadian
+// memiliki jeda sendiri agar event blur + visibilitychange yang berdekatan tidak menggandakan log.
+const violationCooldowns=new Map();
+let violationWriteQueue=Promise.resolve();
+async function recordStudentEvent(eventType,details,group=eventType){
  if(!sb||!student?.id||!activeExam?.id||!activeAttempt?.id||submitting)return;
- const now=Date.now();if(now-lastViolationAt<12000)return;lastViolationAt=now;
+ const now=Date.now(),last=violationCooldowns.get(group)||0;
+ if(now-last<6000)return;
+ violationCooldowns.set(group,now);
+ const identity='Siswa: '+(student.full_name||'-')+'; NIS: '+(student.student_code||'-')+'; Kelas: '+(student.class_name||'-');
+ const payload={exam_id:activeExam.id,student_id:student.id,event_type:eventType,
+  details:[details||'',identity,'Attempt: '+activeAttempt.id,'Perangkat: '+(navigator.userAgent||'tidak diketahui').slice(0,180)].filter(Boolean).join(' | ')};
  playStudentViolationAlarm();
- try{const {error}=await sb.from('exam_violations').insert({exam_id:activeExam.id,student_id:student.id,event_type:eventType,details:details||''});if(error)console.warn('Catatan pengawasan:',error.message)}catch(e){console.warn('Gagal mengirim catatan pengawasan:',e.message)}
+ // Serialisasi penulisan agar event yang berdekatan tidak saling membatalkan.
+ violationWriteQueue=violationWriteQueue.then(async()=>{
+  try{const {error}=await sb.from('exam_violations').insert(payload);if(error)console.warn('Catatan pengawasan:',error.message)}
+  catch(e){console.warn('Gagal mengirim catatan pengawasan:',e.message)}
+ });
+ await violationWriteQueue;
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')recordStudentEvent('Berpindah tab/aplikasi','Halaman ujian tidak sedang terlihat.')});
-window.addEventListener('blur',()=>recordStudentEvent('Jendela kehilangan fokus','Jendela browser kehilangan fokus.'));
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&activeAttempt)recordStudentEvent('Keluar dari layar penuh','Mode layar penuh dihentikan saat ujian berlangsung.')});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')recordStudentEvent('Aplikasi masuk latar belakang / CBT tidak terlihat','Halaman ujian menjadi tidak terlihat. Sumber: visibilitychange.','background');
+ else if(document.visibilityState==='visible')sendStudentHeartbeat();
+});
+window.addEventListener('blur',()=>recordStudentEvent('Berpindah aplikasi / CBT kehilangan fokus','Jendela CBT kehilangan fokus. Ini indikator perpindahan aplikasi atau perubahan fokus.','background'));
+window.addEventListener('pagehide',()=>recordStudentEvent('Keluar dari halaman CBT','Halaman CBT ditinggalkan atau ditutup. Sumber: pagehide.','pagehide'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&activeAttempt)recordStudentEvent('Keluar dari layar penuh','Mode layar penuh dihentikan saat ujian berlangsung.','fullscreen')});
+window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible'&&student?.id)sendStudentHeartbeat()});
 function showOnly(id){['studentArea','playerArea','submittedArea'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function setSaveStatus(msg,bad=false){$('saveStatus').textContent=msg;$('saveStatus').classList.toggle('error',bad)}
 async function loadExams(){
