@@ -280,7 +280,11 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 </nav>
 <div class="dashboard-content">
 <section id="tab-dashboard">
-<div class="card" id="liveNotificationCard" style="border-left:5px solid #2563eb"><h2>Notifikasi Kejadian Real-Time <span id="liveNotificationCount" class="pill">0 baru</span></h2><p class="muted">Kejadian pengawasan siswa terbaru muncul otomatis saat tercatat. Bunyi peringatan aktif setelah guru/admin menekan tombol masuk.</p><div id="liveNotificationToast" class="status">Menunggu kejadian siswa...</div><div id="liveNotificationHistory" class="muted">Riwayat kejadian akan ditampilkan di sini.</div></div>
+<div class="card" id="liveNotificationCard" style="border-left:5px solid #2563eb"><h2>Notifikasi Kejadian Real-Time <span id="liveNotificationCount" class="pill">0 baru</span></h2><p class="muted">Kejadian pengawasan siswa terbaru muncul otomatis saat tercatat. Bunyi peringatan aktif setelah guru/admin menekan tombol masuk.</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">
+<button id="toggleViolationSound" type="button" class="secondary" aria-pressed="false">🔇 AKTIFKAN SUARA</button>
+<span id="violationSoundStatus" class="muted" aria-live="polite">Suara belum diaktifkan pada perangkat ini.</span>
+</div>
+<div id="liveNotificationToast" class="status">Menunggu kejadian siswa...</div><div id="liveNotificationHistory" class="muted">Riwayat kejadian akan ditampilkan di sini.</div></div>
 <div class="executive-head"><h2>Dashboard Eksekutif CBT</h2><p>Ringkasan pengelolaan ujian, bank soal, peserta didik, dan aktivitas CBT SMPN 1 Kasiman.</p></div>
 <div class="executive-stats">
 <div class="executive-stat"><span>Total ujian pada daftar</span><strong id="dashExamCount">—</strong><small class="muted">Data dari daftar ujian guru</small></div>
@@ -370,9 +374,9 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 let sb=null,teacher=null,examCache=[],selectedQuestionExam=null,presenceChannel=null,presenceRows=[],subjectAttemptStats=new Map(),subjectAttemptLimitValue=3,violationChannel=null,liveViolationRows=[],liveViolationCount=0;
-let violationAudioContext=null;
+let violationAudioContext=null,violationSoundEnabled=false;
 function prepareViolationAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;violationAudioContext=violationAudioContext||new AC();if(violationAudioContext.state==='suspended')violationAudioContext.resume().catch(()=>{});}catch(e){console.warn('Audio peringatan tidak tersedia:',e)}}
-function playViolationAlarm(){try{if(!violationAudioContext)return;const ctx=violationAudioContext;if(ctx.state==='suspended')ctx.resume().catch(()=>{});if(ctx.state!=='running')return;const now=ctx.currentTime;[0,0.24,0.48].forEach((offset,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=i===1?880:660;gain.gain.setValueAtTime(0.0001,now+offset);gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.16);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+offset);osc.stop(now+offset+0.17);});}catch(e){console.warn('Alarm tidak dapat diputar:',e)}}
+function playViolationAlarm(){try{if(!violationSoundEnabled||!violationAudioContext)return;const ctx=violationAudioContext;if(ctx.state==='suspended')ctx.resume().catch(()=>{});if(ctx.state!=='running')return;const now=ctx.currentTime;[0,0.24,0.48].forEach((offset,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=i===1?880:660;gain.gain.setValueAtTime(0.0001,now+offset);gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.16);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+offset);osc.stop(now+offset+0.17);});}catch(e){console.warn('Alarm tidak dapat diputar:',e)}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function say(msg){$('globalStatus').textContent=msg}
@@ -465,6 +469,18 @@ $('uploadTeacherPhoto').onclick=async()=>{
  const {data}=sb.storage.from('avatar').getPublicUrl(path),photoUrl=data.publicUrl;const {error:rpcErr}=await sb.rpc('set_teacher_avatar_url',{p_avatar_url:photoUrl});if(rpcErr)throw rpcErr;
  $('teacherPhoto').src=photoUrl+'?v='+Date.now();$('teacherPhotoStatus').textContent='Foto profil guru berhasil disimpan.';
  }catch(e){$('teacherPhotoStatus').textContent='Gagal menyimpan foto: '+e.message+'. Jalankan SQL_FITUR_GURU_FOTO_DAN_NOTIFIKASI.sql.'}finally{$('uploadTeacherPhoto').disabled=false}
+};
+$('toggleViolationSound').onclick=async()=>{
+ const btn=$('toggleViolationSound'),status=$('violationSoundStatus');
+ if(violationSoundEnabled){violationSoundEnabled=false;btn.textContent='🔇 AKTIFKAN SUARA';btn.setAttribute('aria-pressed','false');status.textContent='Suara dimatikan.';return}
+ try{
+  prepareViolationAudio();
+  if(!violationAudioContext)throw new Error('Perangkat/browser tidak mendukung audio.');
+  await violationAudioContext.resume();
+  if(violationAudioContext.state!=='running')throw new Error('Audio belum diizinkan. Periksa pengaturan suara browser/HP.');
+  violationSoundEnabled=true;btn.textContent='🔊 SUARA AKTIF — MATIKAN';btn.setAttribute('aria-pressed','true');status.textContent='Suara aktif. Peringatan berbunyi saat kejadian siswa baru tercatat.';
+  playViolationAlarm();
+ }catch(e){violationSoundEnabled=false;status.textContent='Gagal mengaktifkan suara: '+e.message;alert('Suara belum aktif: '+e.message)}
 };
 function renderLiveViolationList(){const host=$('liveNotificationHistory');if(!liveViolationRows.length){host.textContent='Belum ada riwayat kejadian.';return}
  const wrap=document.createElement('div');wrap.className='tablewrap';const t=document.createElement('table');t.innerHTML='<thead><tr><th>Waktu</th><th>Nama siswa</th><th>Kelas</th><th>Kejadian</th><th>Detail</th></tr></thead>';
