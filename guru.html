@@ -65,6 +65,26 @@ th{background:#eef4fc;color:#173b70}td,th{padding:12px;border-bottom:1px solid #
 .tablewrap tbody tr:last-child td:last-child{border-bottom-right-radius:12px}
 .tablewrap tbody td:nth-child(3),.tablewrap tbody td:nth-child(4){font-weight:700;color:#123b78}
 @media(max-width:600px){.tablewrap{border-radius:13px}.tablewrap thead th,.tablewrap tbody td{padding:11px 12px;font-size:13px}}
+
+/* Profil Anak — kartu elegan navy, biru, dan aksen emas */
+.accounts-card{padding:20px;background:linear-gradient(145deg,#fff 0%,#f7faff 100%)}
+.accounts-heading{display:flex;align-items:center;gap:15px;padding:4px 0 17px;border-bottom:1px solid #e0eafa;margin-bottom:12px}
+.accounts-heading-icon{width:62px;height:62px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#0878ef,#123b9a);color:white;font-size:29px;box-shadow:0 8px 18px #155eef35;flex:none}
+.accounts-heading h2{font-size:clamp(21px,3vw,28px);margin:0;color:#102b63}.accounts-heading p{margin:3px 0 0;color:#526887}
+.accounts-refresh{margin:0 0 0 auto;white-space:nowrap;padding:13px 18px;border-radius:13px;background:linear-gradient(120deg,#0878ef,#1246bd)}
+.accounts-note{padding:11px 14px;background:#edf5ff;border:1px solid #d7e7fc;border-radius:11px;color:#35547f}
+.accounts-table{min-width:700px!important}.accounts-table thead th{padding:15px 14px!important;text-align:left!important}
+.accounts-table tbody td{padding:14px!important;vertical-align:middle!important}
+.account-profile-card{display:flex;align-items:center;gap:13px;min-width:260px}
+.account-avatar-wrap{width:76px;height:76px;flex:none;border-radius:50%;padding:3px;background:linear-gradient(145deg,#f8ca43,#0878ef);box-shadow:0 4px 12px #164d9b25;overflow:hidden}
+.account-avatar-wrap img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;border:2px solid white;background:#eaf3ff}
+.account-avatar-wrap.no-avatar{display:grid;place-items:center;background:linear-gradient(145deg,#dcecff,#a9c9f5)}
+.account-avatar-wrap.no-avatar:after{content:'👤';font-size:30px}.account-avatar-wrap.no-avatar img{display:none}
+.account-profile-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.account-profile-info strong{font-size:15px;color:#102b63;line-height:1.35}.account-class-badge{background:#dcecff;color:#1049a5;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:800}.account-nis{font-size:13px;color:#526887}
+.account-email{overflow-wrap:anywhere;min-width:170px}.account-login{font-size:13px;color:#526887;min-width:150px}.account-actions{min-width:145px}.account-actions button{display:block;width:100%;margin:4px 0;padding:9px 10px;font-size:12px}
+@media(max-width:650px){.accounts-heading{flex-wrap:wrap}.accounts-heading-icon{width:52px;height:52px}.accounts-refresh{width:100%;margin:0}.account-avatar-wrap{width:64px;height:64px}.account-profile-card{min-width:235px}.accounts-card{padding:14px}}
+
 </style><style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese&display=swap');
 .tf-table{width:100%;border-collapse:collapse;margin:12px 0}
@@ -357,12 +377,11 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 <div class="card"><h2>Daftar Siswa Terdaftar</h2><p class="muted">Data nama siswa yang diunggah akan tampil di sini. Pembuatan akun login tetap dilakukan terpisah melalui Supabase Authentication.</p><button id="refreshStudents" class="secondary">Muat data siswa</button><div id="studentList" class="muted">Tekan Muat data siswa.</div></div>
 </section>
 <section id="tab-accounts" class="hidden">
-<div class="card">
-<h2>Kelola Akun Siswa</h2>
-<p class="muted">Daftar akun login siswa dari Supabase Authentication. Muat bertahap agar ringan. Edit data, reset password, dan hapus akun hanya dapat dilakukan guru.</p>
-<div class="grid"><div><label>Filter kelas</label><select id="accountClassFilter"><option value="">Semua kelas</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div><div><label>Cari nama/email/UID</label><input id="accountSearch" placeholder="Ketik nama, email, atau ID siswa"></div><div><label>Jumlah data per halaman</label><select id="accountPageSize"><option value="25">25 akun</option><option value="50" selected>50 akun</option><option value="100">100 akun</option></select></div></div>
-<button id="accountRefresh" class="secondary">Muat akun siswa</button>
-<div id="accountList" class="status">Tekan Muat akun siswa.</div>
+<div class="card accounts-card">
+<div class="accounts-heading"><div class="accounts-heading-icon">👨‍🎓</div><div><h2>Kelola Akun Siswa</h2><p>Kelola akun dan profil anak dengan mudah.</p></div><button id="accountRefresh" class="accounts-refresh">↻ Muat Akun Siswa</button></div>
+<p class="muted accounts-note">Foto profil diambil dari <b>profiles.avatar_url</b>. Jika siswa mengganti foto, tekan Muat Akun Siswa untuk menampilkan foto terbaru.</p>
+<div class="grid"><div><label>Filter kelas</label><select id="accountClassFilter"><option value="">Semua kelas</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div><div><label>Cari nama/email/UID</label><input id="accountSearch" placeholder="Ketik nama, NIS, email, atau ID siswa"></div><div><label>Jumlah data per halaman</label><select id="accountPageSize"><option value="25">25 akun</option><option value="50" selected>50 akun</option><option value="100">100 akun</option></select></div></div>
+<div id="accountList" class="status">Tekan Muat Akun Siswa.</div>
 </div>
 </section>
 <section id="tab-monitoring" class="hidden">
@@ -983,6 +1002,39 @@ async function loadStudentAccounts(reset=true){
  try{
   const result=await callAccountAdmin({action:'list',limit:Number($('accountPageSize').value)||50,offset:accountOffset,search:$('accountSearch').value.trim()});
   accountRows=reset?(result.users||[]):accountRows.concat(result.users||[]);
+  // Ambil data profil terbaru. Jika kolom profil kosong, gunakan metadata pendaftaran
+  // akun siswa; lalu cocokkan dengan daftar student_roster berdasarkan NIS/nama.
+  const ids=accountRows.map(u=>u.id).filter(Boolean);
+  let profileMap=new Map();
+  if(ids.length){
+   const {data:profiles,error:profileError}=await sb.from('profiles').select('id,avatar_url,student_code,full_name,class_name').in('id',ids);
+   if(!profileError)profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+   else console.warn('Profil anak belum dapat dibaca:',profileError.message);
+  }
+  let rosterByCode=new Map(),rosterByName=new Map();
+  try{
+   const {data:roster,error:rosterError}=await sb.from('student_roster').select('full_name,student_code,class_name').limit(5000);
+   if(!rosterError){
+    for(const r of (roster||[])){
+     const code=String(r.student_code||'').trim();
+     const name=String(r.full_name||'').trim().toLocaleLowerCase('id-ID');
+     if(code)rosterByCode.set(code,r);
+     if(name){if(rosterByName.has(name))rosterByName.set(name,null);else rosterByName.set(name,r)}
+    }
+   }else console.warn('Daftar siswa cadangan tidak dapat dibaca:',rosterError.message);
+  }catch(rosterError){console.warn('Daftar siswa cadangan:',rosterError.message)}
+  accountRows=accountRows.map(u=>{
+   const p=profileMap.get(u.id)||{};
+   const meta=u.user_metadata||u.raw_user_meta_data||{};
+   const name=String(p.full_name||u.full_name||meta.full_name||'').trim();
+   const code=String(p.student_code||u.student_code||meta.student_code||meta.nis||'').trim();
+   const roster=(code&&rosterByCode.get(code))||(name&&rosterByName.get(name.toLocaleLowerCase('id-ID')))||{};
+   return {...u,id:u.id,email:u.email,last_sign_in_at:u.last_sign_in_at,
+    avatar_url:p.avatar_url||u.avatar_url||'',
+    full_name:name||roster.full_name||u.email||'Nama belum diisi',
+    student_code:code||roster.student_code||'',
+    class_name:String(p.class_name||u.class_name||meta.class_name||meta.kelas||roster.class_name||'').trim()};
+  });
   accountHasMore=!!result.hasMore;
   renderStudentAccounts();
  }catch(e){el.textContent='Gagal memuat akun: '+e.message+'\nPastikan Edge Function manage-student-accounts sudah dipasang dan secret SUPABASE_SERVICE_ROLE_KEY tersedia.'}
@@ -999,13 +1051,26 @@ function renderStudentAccounts(){
  });
  if(!visibleRows.length){el.textContent='Tidak ada akun siswa yang cocok dengan filter kelas atau pencarian.';return}
  const wrap=document.createElement('div');wrap.className='tablewrap';
- const table=document.createElement('table');table.innerHTML='<thead><tr><th>Nama</th><th>Email</th><th>Kelas</th><th>Login terakhir</th><th>Aksi</th></tr></thead>';
+ const table=document.createElement('table');table.className='accounts-table';table.innerHTML='<thead><tr><th>Profil Anak</th><th>Email Akun</th><th>Login Terakhir</th><th>Aksi</th></tr></thead>'; 
  const body=document.createElement('tbody');
  visibleRows.forEach(u=>{
   const tr=document.createElement('tr');
-  [u.full_name||'-',u.email||'-',u.class_name||'-',u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
-  const td=document.createElement('td');
-  const edit=document.createElement('button');edit.textContent='Edit akun';edit.className='secondary';
+  const profileCell=document.createElement('td');profileCell.className='account-profile-cell';
+  const profileCard=document.createElement('div');profileCard.className='account-profile-card';
+  const avatarWrap=document.createElement('div');avatarWrap.className='account-avatar-wrap';
+  const avatar=document.createElement('img');avatar.alt='Foto profil '+(u.full_name||'siswa');avatar.loading='lazy';avatar.referrerPolicy='no-referrer';
+  if(u.avatar_url){avatar.src=u.avatar_url;avatar.onerror=()=>{avatar.removeAttribute('src');avatar.alt='Foto belum tersedia';avatarWrap.classList.add('no-avatar')}}
+  else{avatar.alt='Belum ada foto profil';avatarWrap.classList.add('no-avatar')}
+  avatarWrap.appendChild(avatar);
+  const profileInfo=document.createElement('div');profileInfo.className='account-profile-info';
+  const classBadge=document.createElement('span');classBadge.className='account-class-badge';classBadge.textContent='Kelas '+(u.class_name||'-');
+  const studentName=document.createElement('strong');studentName.textContent=u.full_name||'Nama belum diisi';
+  const studentNis=document.createElement('span');studentNis.className='account-nis';studentNis.textContent='NIS: '+(u.student_code||'-');
+  profileInfo.append(classBadge,studentName,studentNis);profileCard.append(avatarWrap,profileInfo);profileCell.appendChild(profileCard);tr.appendChild(profileCell);
+  const emailTd=document.createElement('td');emailTd.className='account-email';emailTd.textContent=u.email||'-';tr.appendChild(emailTd);
+  const loginTd=document.createElement('td');loginTd.className='account-login';loginTd.textContent=u.last_sign_in_at?new Date(u.last_sign_in_at).toLocaleString('id-ID'):'Belum pernah login';tr.appendChild(loginTd);
+  const td=document.createElement('td');td.className='account-actions';
+  const edit=document.createElement('button');edit.textContent='✎ Edit';edit.className='secondary';
   edit.onclick=async()=>{
    const name=prompt('Nama siswa:',u.full_name||'');if(name===null)return;
    const email=prompt('Email siswa:',u.email||'');if(email===null)return;
@@ -1027,9 +1092,9 @@ function renderStudentAccounts(){
     renderStudentAccounts();say('Data akun siswa berhasil diperbarui. Jika email berubah, siswa mungkin perlu mengonfirmasi email baru.');
    }catch(e){alert('Gagal mengedit akun: '+e.message)}finally{edit.disabled=false}
   };
-  const reset=document.createElement('button');reset.textContent='Reset password';reset.className='secondary';
+  const reset=document.createElement('button');reset.textContent='Reset Password';reset.className='secondary';
   reset.onclick=async()=>{const pw=prompt('Masukkan password baru (minimal 8 karakter) untuk '+(u.email||u.id));if(pw===null)return;if(pw.length<8){alert('Password minimal 8 karakter.');return}if(!confirm('Reset password akun '+(u.email||u.id)+'?'))return;reset.disabled=true;try{await callAccountAdmin({action:'reset_password',user_id:u.id,password:pw});alert('Password berhasil diubah. Sampaikan password baru secara aman kepada siswa.')}catch(e){alert('Gagal reset password: '+e.message)}finally{reset.disabled=false}};
-  const del=document.createElement('button');del.textContent='Hapus akun';del.className='warn';
+  const del=document.createElement('button');del.textContent='Hapus';del.className='warn';
   del.onclick=async()=>{if(!confirm('HAPUS PERMANEN akun '+(u.email||u.id)+'? Data percobaan ujian dapat tetap tersimpan atau terpengaruh sesuai relasi database. Tindakan ini tidak dapat dibatalkan.'))return;if(!confirm('Konfirmasi terakhir: benar-benar hapus akun siswa ini?'))return;del.disabled=true;try{await callAccountAdmin({action:'delete',user_id:u.id});accountRows=accountRows.filter(x=>x.id!==u.id);renderStudentAccounts();say('Akun siswa berhasil dihapus.')}catch(e){alert('Gagal menghapus akun: '+e.message)}finally{del.disabled=false}};
   td.append(edit,reset,del);tr.appendChild(td);body.appendChild(tr);
  });
