@@ -147,11 +147,17 @@ main{max-width:920px;margin:0 auto;padding:0 16px}
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:17px 0">
 <h2>Ujian yang tersedia</h2>
 <p class="muted">Daftar ini hanya menampilkan ujian yang sudah dipublikasikan guru.</p>
+<div id="dashboardExitWarning" role="alert" style="display:block;margin:14px 0;padding:15px 16px;border:2px solid #f59e0b;border-radius:15px;background:#fff7ed;color:#9a3412;line-height:1.55;box-shadow:0 4px 12px #92400e12">
+ <div style="font-size:16px;font-weight:800;margin-bottom:5px">⚠️ PERINGATAN KETERTIBAN UJIAN</div>
+ <div style="font-weight:600">Jangan keluar dari halaman CBT atau berpindah aplikasi saat ujian berlangsung. Setiap kejadian akan dicatat. Jika mencapai <b>3 kali pelanggaran</b>, akses ujian akan dikunci dan siswa harus menghubungi guru/pengawas.</div>
+ <div id="dashboardExitStatus" style="margin-top:7px;font-size:13px;font-weight:700">Pilih ujian untuk melihat status pelanggaran.</div>
+</div>
 <button id="refreshBtn" class="secondary">Muat ulang ujian</button>
 <div id="examList" class="status" style="margin-top:12px">Memuat ujian...</div>
 </section>
 <section id="playerArea" class="card hidden">
  <div class="topline"><div><div class="muted" id="playerSubject"></div><h2 id="playerTitle">Ujian</h2></div><div id="timerBox" class="timer">Sisa waktu: --:--</div></div>
+ <div id="exitWarningBox" role="alert" style="display:none;margin:12px 0;padding:14px 16px;border:1px solid #f59e0b;border-radius:14px;background:#fff7ed;color:#9a3412;font-weight:700;line-height:1.5">⚠️ Peringatan: jangan keluar atau berpindah aplikasi selama ujian. Pelanggaran: <span id="exitWarningCount">0</span>/3.</div>
  <div class="progress"><div id="progressBar"></div></div>
  <p class="muted" id="progressText">Soal 0 dari 0</p>
  <div class="question-nav" id="questionNav"><div class="question-nav-head"><span>Navigasi Soal</span><span class="muted" id="navSummary">0 dari 0 dijawab</span></div><div class="question-nav-grid" id="questionNavGrid"></div><div class="question-nav-legend"><span><i class="legend-dot" style="background:#e2e8f0"></i>Belum dijawab</span><span><i class="legend-dot" style="background:#86efac"></i>Sudah dijawab</span><span><i class="legend-dot" style="background:#2563eb"></i>Soal aktif</span></div></div>
@@ -245,11 +251,22 @@ $('registerBtn').onclick=async()=>{
  }catch(e){registerStatus('Pendaftaran gagal: '+e.message,true)}
  finally{$('registerBtn').disabled=false}
 };
-let activeExam=null, activeAttempt=null, examQuestions=[], answers={}, questionIndex=0, timerHandle=null, saveHandle=null, deadlineMs=0, submitting=false, externalFormMode=false, externalFormUrl='';
+let activeExam=null, activeAttempt=null, examExitLocked=false, examExitCount=0, examQuestions=[], answers={}, questionIndex=0, timerHandle=null, saveHandle=null, deadlineMs=0, submitting=false, externalFormMode=false, externalFormUrl='';
 // Pengawasan ujian: catat saat CBT tidak lagi terlihat/aktif. Setiap jenis kejadian
 // memiliki jeda sendiri agar event blur + visibilitychange yang berdekatan tidak menggandakan log.
 const violationCooldowns=new Map();
 let violationWriteQueue=Promise.resolve();
+function renderExamExitWarning(count,locked=false){
+ examExitCount=Number(count)||0;examExitLocked=!!locked;
+ const box=$('exitWarningBox');if(!box)return;
+ box.style.display='block';$('exitWarningCount').textContent=String(Math.min(examExitCount,3));
+ if(locked){box.style.background='#fee2e2';box.style.borderColor='#ef4444';box.style.color='#991b1b';box.innerHTML='⛔ AKSES UJIAN DIKUNCI. Batas 3 kali keluar/perpindahan aplikasi telah tercapai. Hubungi guru untuk membuka kembali akses.';
+  clearInterval(timerHandle);clearTimeout(saveHandle);
+  const host=$('questionHost');if(host)host.innerHTML='<div class="status error"><b>Akses ujian dikunci.</b><br>Jawaban yang sudah tersimpan tetap berada di sistem. Silakan hubungi guru/pengawas untuk membuka kembali akses.</div>';
+  ['prevQuestion','nextQuestion','submitExamBtn'].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
+ }else{box.style.background=examExitCount>=2?'#fff1f2':'#fff7ed';box.style.borderColor=examExitCount>=2?'#fb7185':'#f59e0b';box.style.color=examExitCount>=2?'#9f1239':'#9a3412';box.innerHTML='⚠️ Peringatan: jangan keluar atau berpindah aplikasi selama ujian. Pelanggaran: <span id="exitWarningCount">'+examExitCount+'</span>/3. '+(examExitCount===0?'Jaga halaman CBT tetap terbuka.':examExitCount===1?'Ini peringatan pertama.': 'Ini peringatan kedua. Satu kali lagi akan mengunci akses ujian.');}
+}
+async function refreshExamExitStatus(){if(!sb||!student?.id||!activeExam?.id)return;try{const {data,error}=await sb.rpc('cbt_student_exam_exit_status',{p_exam_id:activeExam.id});if(error)throw error;renderExamExitWarning(data?.violation_count||0,!!data?.locked);}catch(e){console.warn('Status peringatan keluar aplikasi:',e.message)}}
 async function recordStudentEvent(eventType,details,group=eventType){
  if(!sb||!student?.id||!activeExam?.id||!activeAttempt?.id||submitting)return;
  const now=Date.now(),last=violationCooldowns.get(group)||0;
@@ -261,7 +278,7 @@ async function recordStudentEvent(eventType,details,group=eventType){
  playStudentViolationAlarm();
  // Serialisasi penulisan agar event yang berdekatan tidak saling membatalkan.
  violationWriteQueue=violationWriteQueue.then(async()=>{
-  try{const {error}=await sb.from('exam_violations').insert(payload);if(error)console.warn('Catatan pengawasan:',error.message)}
+  try{const {error}=await sb.from('exam_violations').insert(payload);if(error)console.warn('Catatan pengawasan:',error.message);else await refreshExamExitStatus()}
   catch(e){console.warn('Gagal mengirim catatan pengawasan:',e.message)}
  });
  await violationWriteQueue;
@@ -298,15 +315,23 @@ async function loadExams(){
   const h=document.createElement('h3');h.textContent=e.title;el.appendChild(h);
   const p=document.createElement('p');p.className='muted';p.textContent=(e.subject||'Mata pelajaran')+' · Kelas '+(e.grade_level||'semua jenjang')+' · Durasi '+(e.duration_minutes||'-')+' menit';el.appendChild(p);
   const d=document.createElement('p');d.className='muted';d.textContent='Jadwal: '+(e.starts_at?new Date(e.starts_at).toLocaleString('id-ID'):'Sesuai arahan guru')+' sampai '+(e.ends_at?new Date(e.ends_at).toLocaleString('id-ID'):'Tidak ditentukan');el.appendChild(d);
+  const exitInfo=document.createElement('div');exitInfo.setAttribute('role','status');exitInfo.style.cssText='margin:10px 0;padding:11px 13px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e;font-size:13px;line-height:1.5;font-weight:700';exitInfo.textContent='⚠️ Peringatan: jangan keluar atau berpindah aplikasi saat ujian. Batas 3 kali; pelanggaran ke-3 mengunci akses.';el.appendChild(exitInfo);
+  let examGate=null;
+  try{const gateResult=await sb.rpc('cbt_student_exam_exit_status',{p_exam_id:e.id});if(!gateResult.error)examGate=gateResult.data||{};else console.warn('Status keluar untuk kartu ujian:',gateResult.error.message)}catch(gateError){console.warn('Status keluar ujian tidak tersedia:',gateError.message)}
+  if(examGate){const n=Number(examGate.violation_count)||0;exitInfo.textContent=examGate.locked?'⛔ UJIAN TERKUNCI · Pelanggaran '+Math.min(n,3)+'/3. Hubungi guru untuk membuka akses.':'⚠️ Peringatan keluar aplikasi · '+Math.min(n,3)+'/3. '+(n===0?'Jaga halaman CBT tetap terbuka.':n===1?'Peringatan pertama.':n===2?'Peringatan kedua. Satu kali lagi akan mengunci ujian.':'');exitInfo.style.background=examGate.locked?'#fee2e2':n>=2?'#fff1f2':'#fffbeb';exitInfo.style.borderColor=examGate.locked?'#ef4444':n>=2?'#fb7185':'#f59e0b';exitInfo.style.color=examGate.locked?'#991b1b':n>=2?'#9f1239':'#92400e';}
   const b=document.createElement('button');
-  if(priorAttempt?.submitted_at){b.textContent='Sudah dikumpulkan';b.disabled=true}
+  if(examGate?.locked){b.textContent='Ujian terkunci · Hubungi guru';b.disabled=true;b.style.background='#991b1b';}
+  else if(priorAttempt?.submitted_at){b.textContent='Sudah dikumpulkan';b.disabled=true}
   else {b.textContent=priorAttempt?'Lanjutkan ujian':'Mulai ujian';b.onclick=()=>startExam(e,priorAttempt)}
   el.appendChild(b);$('examList').appendChild(el);
+  const dashboardStatus=$('dashboardExitStatus');if(dashboardStatus&&examGate){dashboardStatus.textContent='Status '+(e.subject||e.title)+': '+Math.min(Number(examGate.violation_count)||0,3)+'/3 pelanggaran'+(examGate.locked?' · AKSES TERKUNCI':'');} 
+
  }
 }
 async function startExam(exam,existingAttempt){
- prepareStudentViolationAudio();
- activeExam=exam;heartbeatExamId=exam.id;heartbeatAttemptId=null;sendStudentHeartbeat();submitting=false;answers={};questionIndex=0;
+ prepareStudentViolationAudio();activeExam=exam;
+ try{const {data:gate,error}=await sb.rpc('cbt_student_exam_exit_status',{p_exam_id:exam.id});if(error)throw error;if(gate?.locked){alert('Akses ujian ini dikunci karena sudah 3 kali keluar atau berpindah aplikasi. Silakan hubungi guru untuk membuka kembali akses.');return;}renderExamExitWarning(gate?.violation_count||0,false);}catch(e){alert('Status pembatasan keluar aplikasi belum dapat diperiksa: '+e.message+'. Hubungi guru/operator sebelum memulai ujian.');return;}
+ heartbeatExamId=exam.id;heartbeatAttemptId=null;sendStudentHeartbeat();submitting=false;answers={};questionIndex=0;
  $('studentArea').classList.add('hidden');$('submittedArea').classList.add('hidden');$('playerArea').classList.remove('hidden');
  $('playerTitle').textContent=exam.title;$('playerSubject').textContent=exam.subject||'Ujian';
  $('questionHost').textContent='Menyiapkan ujian...';
