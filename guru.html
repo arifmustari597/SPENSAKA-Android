@@ -1090,7 +1090,11 @@ async function callAccountAdmin(payload){
  return result;
 }
 function normalizeAccountClass(value){
- return String(value||'').trim().replace(/^kelas\s*/i,'').replace(/\s+/g,' ').toLocaleUpperCase('id-ID');
+ // Menyatukan variasi penulisan: 7E, 7 E, Kelas 7E, dan karakter tak terlihat.
+ return String(value||'').normalize('NFKC')
+  .replace(/[\u200B-\u200D\uFEFF\u00AD]/g,'')
+  .trim().replace(/^kelas\s*/i,'').replace(/[\s\u00A0]+/g,'')
+  .toLocaleUpperCase('id-ID');
 }
 function refreshAccountClassOptions(extraClasses=[]){
  const select=$('accountClassFilter');if(!select)return;
