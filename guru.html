@@ -470,7 +470,7 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 <div class="accounts-heading"><div class="accounts-heading-icon">👨‍🎓</div><div><h2>Kelola Akun Siswa</h2><p>Kelola akun dan profil anak dengan mudah.</p></div><button id="accountRefresh" class="accounts-refresh">↻ Muat Akun Siswa</button></div>
 <p class="muted accounts-note">Foto profil kotak diambil dari <b>profiles.avatar_url</b>. Tombol Detail, Reset, dan Blokir tersusun mendatar.</p>
 <div class="accounts-stats"><div class="accounts-stat total"><span>Total Siswa</span><strong id="accountTotal">—</strong></div><div class="accounts-stat active"><span>Akun Aktif</span><strong id="accountActive">—</strong></div><div class="accounts-stat blocked"><span>Akun Diblokir</span><strong id="accountBlocked">—</strong></div><div class="accounts-stat reset"><span>Pernah Login</span><strong id="accountReset">—</strong></div></div>
-<div class="accounts-filters"><div><label>Cari Nama, NIS atau Kelas</label><input id="accountSearch" placeholder="Ketik nama, NIS, email, atau ID siswa"></div><div><label>Filter kelas</label><select id="accountClassFilter"><option value="">Semua kelas</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div><div><label>Jumlah per halaman</label><select id="accountPageSize"><option value="25">25 akun</option><option value="50" selected>50 akun</option><option value="100">100 akun</option></select></div><div><label>Status akun</label><select id="accountStatusFilter"><option value="">Semua Status</option><option value="active">Aktif</option><option value="blocked">Diblokir</option></select></div></div>
+<div class="accounts-filters"><div><label>Cari Nama, NIS atau Kelas</label><input id="accountSearch" placeholder="Ketik nama, NIS, email, atau ID siswa"></div><div><label>Filter kelas</label><select id="accountClassFilter"><option value="">Semua kelas</option></select></div><div><label>Jumlah per halaman</label><select id="accountPageSize"><option value="25">25 akun</option><option value="50" selected>50 akun</option><option value="100">100 akun</option></select></div><div><label>Status akun</label><select id="accountStatusFilter"><option value="">Semua Status</option><option value="active">Aktif</option><option value="blocked">Diblokir</option></select></div></div>
 <div id="accountList" class="status">Tekan Muat Akun Siswa.</div>
 </div>
 </section>
@@ -1089,6 +1089,19 @@ async function callAccountAdmin(payload){
  if(!response.ok)throw new Error(result.error||('HTTP '+response.status));
  return result;
 }
+function normalizeAccountClass(value){
+ return String(value||'').trim().replace(/^kelas\s*/i,'').replace(/\s+/g,' ').toLocaleUpperCase('id-ID');
+}
+function refreshAccountClassOptions(extraClasses=[]){
+ const select=$('accountClassFilter');if(!select)return;
+ const selected=select.value;
+ const classes=new Set();
+ [...accountRows.map(u=>u.class_name),...extraClasses].forEach(v=>{const c=normalizeAccountClass(v);if(c)classes.add(c)});
+ const ordered=[...classes].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+ select.replaceChildren(new Option('Semua kelas',''));
+ ordered.forEach(c=>select.add(new Option('Kelas '+c,c)));
+ if(ordered.includes(selected))select.value=selected;
+}
 async function loadStudentAccounts(reset=true){
  const el=$('accountList');if(!el)return;
  if(reset){accountRows=[];accountOffset=0;el.textContent='Memuat akun siswa...'}
@@ -1104,10 +1117,11 @@ async function loadStudentAccounts(reset=true){
    if(!profileError)profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
    else console.warn('Profil anak belum dapat dibaca:',profileError.message);
   }
-  let rosterByCode=new Map(),rosterByName=new Map();
+  let rosterByCode=new Map(),rosterByName=new Map(),rosterRowsForClasses=[];
   try{
    const {data:roster,error:rosterError}=await sb.from('student_roster').select('full_name,student_code,class_name').limit(5000);
    if(!rosterError){
+    rosterRowsForClasses=(roster||[]).map(r=>r.class_name).filter(Boolean);
     for(const r of (roster||[])){
      const code=String(r.student_code||'').trim();
      const name=String(r.full_name||'').trim().toLocaleLowerCase('id-ID');
@@ -1130,6 +1144,7 @@ async function loadStudentAccounts(reset=true){
     is_blocked:!!(u.is_banned||u.is_blocked||u.status==='blocked'||(u.banned_until&&new Date(u.banned_until)>new Date()))};
   });
   accountHasMore=!!result.hasMore;
+  refreshAccountClassOptions(rosterRowsForClasses);
   renderStudentAccounts();
  }catch(e){el.textContent='Gagal memuat akun: '+e.message+'\nPastikan Edge Function manage-student-accounts sudah dipasang dan secret SUPABASE_SERVICE_ROLE_KEY tersedia.'}
 }
@@ -1142,23 +1157,26 @@ function renderStudentAccounts(){
   if(statusFilter==='blocked'&&!u.is_blocked)return false;
   if(statusFilter==='active'&&u.is_blocked)return false;
   if(!selectedClass)return true;
-  const c=String(u.class_name||'').trim().toLowerCase();
-  const n=selectedClass;
-  const roman={7:'vii',8:'viii',9:'ix'}[n];
-  return c===n || c.startsWith(n) || c===('kelas '+n) || c.startsWith('kelas '+n) || c===roman || c.startsWith(roman);
+  return normalizeAccountClass(u.class_name)===normalizeAccountClass(selectedClass);
  });
  if(!visibleRows.length){el.textContent='Tidak ada akun siswa yang cocok dengan filter kelas atau pencarian.';return}
  const wrap=document.createElement('div');wrap.className='tablewrap';
- const table=document.createElement('table');table.className='accounts-table';table.innerHTML='<thead><tr><th>No</th><th>Foto</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th><th>Email Akun</th><th>Login Terakhir</th><th>Aksi</th></tr></thead>';  
+ const table=document.createElement('table');table.className='accounts-table';table.innerHTML='<thead><tr><th>No</th><th>Foto</th><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Status</th><th>Email Akun</th><th>Login Terakhir</th><th>Aksi</th></tr></thead>';  
  const body=document.createElement('tbody');
- visibleRows.forEach(u=>{
+ const classKey=u=>String(u.class_name||'Belum ada kelas').trim().replace(/^kelas\s*/i,'').toUpperCase()||'Belum ada kelas';
+ const sortedRows=[...visibleRows].sort((a,b)=>classKey(a).localeCompare(classKey(b),'id',{numeric:true})||(a.full_name||'').localeCompare(b.full_name||'','id'));
+ let activeGroup='';let groupNumber=0;
+ sortedRows.forEach(u=>{
+  const groupName=classKey(u);
+  if(groupName!==activeGroup){activeGroup=groupName;groupNumber=0;const groupRow=document.createElement('tr');groupRow.className='account-class-group';const groupCell=document.createElement('td');groupCell.colSpan=9;groupCell.textContent='KELAS '+groupName+' · '+sortedRows.filter(x=>classKey(x)===groupName).length+' siswa';groupCell.style.cssText='background:#eaf2ff;color:#17458b;font-weight:900;padding:11px 14px;border-top:2px solid #c6d8f5;';groupRow.appendChild(groupCell);body.appendChild(groupRow)}
   const tr=document.createElement('tr');
-  const numberTd=document.createElement('td');numberTd.textContent=String(accountRows.indexOf(u)+1);tr.appendChild(numberTd);
+  const numberTd=document.createElement('td');numberTd.textContent=String(++groupNumber);tr.appendChild(numberTd);
   const photoTd=document.createElement('td');const avatarWrap=document.createElement('div');avatarWrap.className='account-avatar-wrap';
   const avatar=document.createElement('img');avatar.alt='Foto profil '+(u.full_name||'siswa');avatar.loading='lazy';avatar.referrerPolicy='no-referrer';
   if(u.avatar_url){avatar.src=u.avatar_url;avatar.onerror=()=>{avatar.removeAttribute('src');avatar.alt='Foto belum tersedia';avatarWrap.classList.add('no-avatar')}}else{avatar.alt='Belum ada foto profil';avatarWrap.classList.add('no-avatar')}
   avatarWrap.appendChild(avatar);photoTd.appendChild(avatarWrap);tr.appendChild(photoTd);
   const nameTd=document.createElement('td');nameTd.textContent=u.full_name||'Nama belum diisi';nameTd.style.fontWeight='800';nameTd.style.color='#102b63';tr.appendChild(nameTd);
+  const nisTd=document.createElement('td');nisTd.textContent=u.student_code||'-';tr.appendChild(nisTd);
   const classTd=document.createElement('td');const classBadge=document.createElement('span');classBadge.className='account-class-badge';classBadge.textContent=u.class_name||'-';classTd.appendChild(classBadge);tr.appendChild(classTd);
   const statusTd=document.createElement('td');const statusBadge=document.createElement('span');statusBadge.className='account-status '+(u.is_blocked?'blocked':'active');statusBadge.textContent=u.is_blocked?'Diblokir':'Aktif';statusTd.appendChild(statusBadge);tr.appendChild(statusTd);
   const emailTd=document.createElement('td');emailTd.className='account-email';emailTd.textContent=u.email||'-';tr.appendChild(emailTd);
@@ -1197,7 +1215,7 @@ function renderStudentAccounts(){
   td.append(edit,reset,block,del);tr.appendChild(td);body.appendChild(tr);
  });
  table.appendChild(body);wrap.appendChild(table);el.appendChild(wrap);
- const info=document.createElement('p');info.className='muted';info.textContent='Ditampilkan '+visibleRows.length+' dari '+accountRows.length+' akun yang dimuat pada halaman ini.';el.appendChild(info);
+ const info=document.createElement('p');info.className='muted';info.textContent='Ditampilkan '+visibleRows.length+' dari '+accountRows.length+' akun yang dimuat pada halaman ini, dikelompokkan otomatis berdasarkan kelas.';el.appendChild(info);
  if(accountHasMore){const more=document.createElement('button');more.textContent='Muat berikutnya';more.className='secondary';more.onclick=()=>{accountOffset+=Number($('accountPageSize').value)||50;loadStudentAccounts(false)};el.appendChild(more)}
 }
 $('accountRefresh').onclick=()=>loadStudentAccounts(true);
@@ -1260,7 +1278,7 @@ async function loadPresenceMonitoring(){
     const {data:accountProfiles,error:accountProfileError}=await sb.from('profiles').select('id,full_name,student_code,class_name').in('id',ids);
     if(!accountProfileError)profileMap=new Map((accountProfiles||[]).map(p=>[p.id,p]));
    }
-   let rosterByCode=new Map(),rosterByName=new Map();
+   let rosterByCode=new Map(),rosterByName=new Map(),rosterRowsForClasses=[];
    const {data:roster,error:rosterError}=await sb.from('student_roster').select('full_name,student_code,class_name').limit(5000);
    if(!rosterError){for(const r of (roster||[])){
     const code=String(r.student_code||'').trim();
