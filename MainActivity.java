@@ -1,273 +1,129 @@
-
-package id.smpn1kasiman.cbt;
+package id.smpn1kasiman.spensaka;
 
 import android.app.Activity;
-import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
-import android.webkit.CookieManager;
-import android.webkit.DownloadListener;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
-import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
-
-import androidx.webkit.WebViewAssetLoader;
+import android.webkit.WebSettings;
+import android.graphics.Color;
 
 public class MainActivity extends Activity {
+    private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
 
     private WebView webView;
-    private ValueCallback<Uri[]> filePathCallback;
-    private static final int FILE_CHOOSER_REQUEST = 4102;
+    private ValueCallback<Uri[]> pendingFileCallback;
 
-    private WebViewAssetLoader assetLoader;
+    private static final String GURU_URL =
+            "https://cbt-smpn1-kasiman.pages.dev/guru.html";
 
-    private boolean isAllowedHost(String host) {
-        if (host == null) return false;
-
-        return host.equals("small-sound-82d0.arifmustari597.workers.dev")
-            || host.equals("appassets.androidplatform.net")
-            || host.equals("forms.gle")
-            || host.equals("docs.google.com")
-            || host.equals("accounts.google.com")
-            || host.equals("script.google.com");
-    }
-
-    private void openExternal(Uri uri) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-            startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            Toast.makeText(this,
-                "Tidak ada aplikasi untuk membuka tautan.",
-                Toast.LENGTH_LONG).show();
-        }
-    }
+    private static final String SISWA_URL =
+            "https://cbt-smpn1-kasiman.pages.dev/siswa.html";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        webView = new WebView(this);
-        setContentView(webView);
+        getWindow().setStatusBarColor(Color.rgb(20, 90, 58));
 
-        assetLoader = new WebViewAssetLoader.Builder()
-            .addPathHandler(
-                "/assets/",
-                new WebViewAssetLoader.AssetsPathHandler(this)
-            )
-            .build();
+        final boolean isGuru = "guru".equals(BuildConfig.FLAVOR);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.WHITE);
 
         WebSettings settings = webView.getSettings();
-
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(true);
-        settings.setSupportZoom(false);
-        settings.setBuiltInZoomControls(false);
-        settings.setDisplayZoomControls(false);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        settings.setMixedContentMode(
-            WebSettings.MIXED_CONTENT_NEVER_ALLOW
-        );
+        settings.setLoadsImagesAutomatically(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
 
-        CookieManager cookies = CookieManager.getInstance();
-        cookies.setAcceptCookie(true);
-        cookies.setAcceptThirdPartyCookies(webView, true);
+        if (isGuru) {
+            webView.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onShowFileChooser(
+                        WebView view,
+                        ValueCallback<Uri[]> filePathCallback,
+                        FileChooserParams fileChooserParams) {
 
-        webView.setWebViewClient(new WebViewClient() {
-
-            @Override
-            public WebResourceResponse shouldInterceptRequest(
-                WebView view,
-                WebResourceRequest request
-            ) {
-                return assetLoader.shouldInterceptRequest(
-                    request.getUrl()
-                );
-            }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(
-                WebView view,
-                WebResourceRequest request
-            ) {
-                Uri uri = request.getUrl();
-                String scheme = uri.getScheme();
-
-                if ("https".equalsIgnoreCase(scheme)
-                    && isAllowedHost(uri.getHost())) {
-                    return false;
-                }
-
-                if ("https".equalsIgnoreCase(scheme)
-                    || "mailto".equalsIgnoreCase(scheme)
-                    || "tel".equalsIgnoreCase(scheme)) {
-                    openExternal(uri);
-                    return true;
-                }
-
-                return true;
-            }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(
-                WebView view,
-                String url
-            ) {
-                Uri uri = Uri.parse(url);
-
-                if ("https".equalsIgnoreCase(uri.getScheme())
-                    && isAllowedHost(uri.getHost())) {
-                    return false;
-                }
-
-                if ("https".equalsIgnoreCase(uri.getScheme())
-                    || "mailto".equalsIgnoreCase(uri.getScheme())
-                    || "tel".equalsIgnoreCase(uri.getScheme())) {
-                    openExternal(uri);
-                }
-
-                return true;
-            }
-        });
-
-        webView.setWebChromeClient(new WebChromeClient() {
-
-            @Override
-            public boolean onShowFileChooser(
-                WebView view,
-                ValueCallback<Uri[]> callback,
-                FileChooserParams params
-            ) {
-                if (filePathCallback != null) {
-                    filePathCallback.onReceiveValue(null);
-                }
-
-                filePathCallback = callback;
-
-                Intent intent = params.createIntent();
-
-                try {
-                    startActivityForResult(
-                        intent,
-                        FILE_CHOOSER_REQUEST
-                    );
-                } catch (ActivityNotFoundException e) {
-                    filePathCallback = null;
-
-                    Toast.makeText(
-                        MainActivity.this,
-                        "Tidak ada aplikasi pemilih file.",
-                        Toast.LENGTH_LONG
-                    ).show();
-
-                    return false;
-                }
-
-                return true;
-            }
-        });
-
-        webView.setDownloadListener(
-            (url, userAgent, contentDisposition, mimeType,
-             contentLength) -> {
-
-                try {
-                    DownloadManager.Request request =
-                        new DownloadManager.Request(Uri.parse(url));
-
-                    request.setMimeType(mimeType);
-                    request.addRequestHeader(
-                        "User-Agent", userAgent
-                    );
-
-                    String cookie = CookieManager.getInstance()
-                        .getCookie(url);
-
-                    if (cookie != null) {
-                        request.addRequestHeader("Cookie", cookie);
+                    // Hanya varian Guru yang membuka pemilih dokumen Android.
+                    if (pendingFileCallback != null) {
+                        pendingFileCallback.onReceiveValue(null);
                     }
+                    pendingFileCallback = filePathCallback;
 
-                    request.setNotificationVisibility(
-                        DownloadManager.Request
-                            .VISIBILITY_VISIBLE_NOTIFY_COMPLETED
-                    );
-
-                    request.setDestinationInExternalPublicDir(
-                        Environment.DIRECTORY_DOWNLOADS,
-                        "CBT_" + System.currentTimeMillis()
-                    );
-
-                    DownloadManager manager =
-                        (DownloadManager) getSystemService(
-                            DOWNLOAD_SERVICE
+                    try {
+                        Intent chooserIntent = fileChooserParams.createIntent();
+                        startActivityForResult(
+                                chooserIntent,
+                                FILE_CHOOSER_REQUEST_CODE
                         );
-
-                    manager.enqueue(request);
-
-                    Toast.makeText(
-                        this,
-                        "Unduhan dimulai.",
-                        Toast.LENGTH_SHORT
-                    ).show();
-
-                } catch (Exception e) {
-                    Toast.makeText(
-                        this,
-                        "Unduhan gagal: " + e.getMessage(),
-                        Toast.LENGTH_LONG
-                    ).show();
+                        return true;
+                    } catch (ActivityNotFoundException | SecurityException exception) {
+                        pendingFileCallback = null;
+                        filePathCallback.onReceiveValue(null);
+                        return false;
+                    }
                 }
-            }
-        );
-
-        if (savedInstanceState == null) {
-            // Muat halaman CBT terbaru yang dibundel dari index.html,
-            // guru.html, dan siswa.html pada repository ini.
-            // Origin HTTPS appassets menjaga koneksi Supabase tetap aman.
-            webView.loadUrl(
-                "https://appassets.androidplatform.net/assets/index.html"
-            );
+            });
         } else {
+            // Perilaku aplikasi Siswa tetap seperti sebelumnya.
+            webView.setWebChromeClient(new WebChromeClient());
+        }
+
+        webView.setWebViewClient(new WebViewClient());
+        setContentView(webView);
+
+        if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
+        } else if (isGuru) {
+            webView.loadUrl(GURU_URL);
+        } else {
+            webView.loadUrl(SISWA_URL);
         }
     }
 
     @Override
-    protected void onActivityResult(
-        int requestCode,
-        int resultCode,
-        Intent data
-    ) {
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
-        if (requestCode == FILE_CHOOSER_REQUEST
-            && filePathCallback != null) {
-
-            Uri[] results =
-                WebChromeClient.FileChooserParams.parseResult(
-                    resultCode, data
-                );
-
-            filePathCallback.onReceiveValue(results);
-            filePathCallback = null;
+        if (requestCode != FILE_CHOOSER_REQUEST_CODE) {
+            return;
         }
+
+        if (pendingFileCallback == null) {
+            return;
+        }
+
+        Uri[] selectedFiles = null;
+        if (resultCode == Activity.RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                int count = data.getClipData().getItemCount();
+                selectedFiles = new Uri[count];
+                for (int i = 0; i < count; i++) {
+                    selectedFiles[i] = data.getClipData().getItemAt(i).getUri();
+                }
+            } else if (data.getData() != null) {
+                selectedFiles = new Uri[]{data.getData()};
+            }
+        }
+
+        // Mengirim URI terpilih ke input file di halaman web. Jika dibatalkan,
+        // null dikirim agar WebView tidak terus menunggu pilihan file.
+        pendingFileCallback.onReceiveValue(selectedFiles);
+        pendingFileCallback = null;
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        webView.saveState(outState);
         super.onSaveInstanceState(outState);
+        if (webView != null) {
+            webView.saveState(outState);
+        }
     }
 
     @Override
@@ -281,16 +137,13 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (filePathCallback != null) {
-            filePathCallback.onReceiveValue(null);
-            filePathCallback = null;
+        if (pendingFileCallback != null) {
+            pendingFileCallback.onReceiveValue(null);
+            pendingFileCallback = null;
         }
-
         if (webView != null) {
-            webView.stopLoading();
             webView.destroy();
         }
-
         super.onDestroy();
     }
 }
