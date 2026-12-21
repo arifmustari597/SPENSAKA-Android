@@ -58,8 +58,9 @@ public class MainActivity extends Activity {
                     pendingFileCallback = filePathCallback;
                     pendingCameraUri = null;
 
-                    // File Manager selalu menjadi pilihan utama. MIME */* membuat
-                    // DOCX, PDF, JPG, PNG, dan tipe file lain tetap terlihat.
+                    // BUKA File Manager secara langsung. Jangan gunakan ACTION_CHOOSER
+                    // atau EXTRA_INITIAL_INTENTS karena pada sebagian HP chooser justru
+                    // hanya menampilkan kamera dan menyembunyikan pemilih dokumen.
                     Intent documentIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                     documentIntent.addCategory(Intent.CATEGORY_OPENABLE);
                     documentIntent.setType("*/*");
@@ -70,24 +71,12 @@ public class MainActivity extends Activity {
                         documentIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                     }
 
-                    // Kamera tetap tersedia sebagai pilihan tambahan, bukan
-                    // menggantikan File Manager. Kamera hanya ditawarkan untuk
-                    // input gambar atau input yang meminta capture.
-                    Intent chooserIntent = Intent.createChooser(
-                            documentIntent, "Pilih file dari HP atau gunakan kamera");
-                    if (fileChooserParams != null && shouldOfferCamera(fileChooserParams)) {
-                        Intent cameraIntent = createCameraIntent();
-                        if (cameraIntent != null) {
-                            chooserIntent.putExtra(Intent.EXTRA_INITIAL_INTENTS,
-                                    new Intent[]{cameraIntent});
-                        }
-                    }
-
                     try {
-                        startActivityForResult(chooserIntent, FILE_CHOOSER_REQUEST_CODE);
+                        // Jalankan File Manager langsung, tanpa layar pemilih kamera.
+                        startActivityForResult(documentIntent, FILE_CHOOSER_REQUEST_CODE);
                         return true;
                     } catch (ActivityNotFoundException | SecurityException e) {
-                        // Fallback tetap membuka pemilih dokumen Android.
+                        // Fallback ke pemilih konten Android jika DocumentsUI tidak tersedia.
                         try {
                             Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
                             fallback.addCategory(Intent.CATEGORY_OPENABLE);
@@ -100,6 +89,18 @@ public class MainActivity extends Activity {
                             startActivityForResult(fallback, FILE_CHOOSER_REQUEST_CODE);
                             return true;
                         } catch (ActivityNotFoundException | SecurityException ex) {
+                            // Kamera dipertahankan sebagai jalan terakhir bila pemilih file
+                            // Android benar-benar tidak tersedia pada perangkat.
+                            Intent cameraIntent = createCameraIntent();
+                            if (cameraIntent != null) {
+                                try {
+                                    startActivityForResult(cameraIntent, FILE_CHOOSER_REQUEST_CODE);
+                                    return true;
+                                } catch (ActivityNotFoundException | SecurityException cameraError) {
+                                    clearPendingFileRequest();
+                                    return true;
+                                }
+                            }
                             clearPendingFileRequest();
                             return true;
                         }

@@ -1,9 +1,14 @@
-PERBAIKAN PEMILIH FILE SPENSAKA - VARIAN GURU
+PERBAIKAN FILE MANAGER SPENSAKA GURU
 
-MainActivity.java pada varian Guru telah diperbarui. WebChromeClient.onShowFileChooser sekarang membuka ACTION_OPEN_DOCUMENT sebagai pemilih utama, menggunakan MIME */* agar semua jenis file dapat dipilih, dan menyediakan ACTION_GET_CONTENT sebagai fallback. Kamera tetap tersedia sebagai pilihan tambahan untuk input gambar/capture.
+Perubahan:
+1. WebChromeClient.onShowFileChooser pada varian Guru menjalankan ACTION_OPEN_DOCUMENT secara langsung.
+2. Tidak memakai ACTION_CHOOSER / EXTRA_INITIAL_INTENTS untuk mencegah kamera mengambil alih tampilan pemilih.
+3. Menggunakan MIME */* agar DOCX, DOC, PDF, JPG, PNG, dan tipe file lain dapat dipilih.
+4. Mendukung pemilihan banyak file jika halaman web memintanya.
+5. Jika ACTION_OPEN_DOCUMENT tidak tersedia, aplikasi mencoba ACTION_GET_CONTENT.
+6. Kode kamera tetap dipertahankan sebagai jalan terakhir jika pemilih file Android sama sekali tidak tersedia.
+7. Login, URL CBT, WebView, dan varian Siswa tidak diubah.
 
-Jenis berkas yang didukung: DOCX, DOC, PDF, JPG, PNG, serta semua jenis file lain yang dapat dibuka oleh penyedia dokumen Android. Pemilihan banyak file mengikuti mode yang diminta halaman web.
-
-Varian Siswa, URL CBT, halaman web, login, database, dan menu web tidak diubah.
-
-Proyek belum berupa APK. Baca PETUNJUK-BUILD-APK-GURU.txt untuk langkah build dan pengujian di HP.
+PENTING:
+Build dan pasang APK varian GURU yang BARU dari source ini. APK lama tidak akan berubah otomatis.
+Pada GitHub Actions pilih artifact/variant Guru (assembleGuruRelease), bukan Siswa.
