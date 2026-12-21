@@ -1,0 +1,38 @@
+PERBAIKAN FILE MANAGER SPENSAKA GURU ANDROID
+
+Perubahan utama:
+1. Varian Guru menggunakan WebChromeClient.onShowFileChooser().
+2. ACTION_OPEN_DOCUMENT menjadi pemilih utama dan membuka pemilih dokumen/File Manager Android.
+3. MIME type */* digunakan agar DOCX, DOC, PDF, JPG, PNG, dan jenis file lain tidak dibatasi.
+4. Pemilihan banyak file didukung jika halaman web meminta MODE_OPEN_MULTIPLE.
+5. ACTION_GET_CONTENT tersedia sebagai fallback bila ACTION_OPEN_DOCUMENT tidak tersedia.
+6. Untuk input gambar/capture, kamera ditawarkan sebagai pilihan tambahan melalui ACTION_CHOOSER; File Manager tetap menjadi pilihan utama.
+7. Callback WebView ditangani saat file dipilih, dibatalkan, atau activity ditutup.
+
+Yang dipertahankan:
+- URL Guru: https://cbt-smpn1-kasiman.pages.dev/guru.html
+- URL Siswa: https://cbt-smpn1-kasiman.pages.dev/siswa.html
+- Flavor guru dan siswa, application ID, konfigurasi Supabase di website, dan menu web tidak diubah.
+
+MEMBUAT APK GURU
+1. Ekstrak ZIP proyek.
+2. Buka folder SPENSAKA_Android_Project melalui Android Studio (Open, bukan New Project).
+3. Tunggu Gradle Sync selesai. Gunakan JDK 17 dan Gradle 8.11.1; Android Gradle Plugin 8.9.1.
+4. Pilih Build > Build Bundle(s) / APK(s) > Build APK(s), atau jalankan di terminal dari folder proyek:
+   gradle --no-daemon assembleGuruDebug
+5. APK Guru debug berada di:
+   app/build/outputs/apk/guru/debug/app-guru-debug.apk
+
+Untuk membangun kedua varian:
+   gradle --no-daemon assembleGuruDebug assembleSiswaDebug
+
+PENGUJIAN WAJIB DI HP ANDROID
+- Buka SPENSAKA Guru dan login.
+- Masuk menu unggah soal, tekan Pilih File.
+- Pastikan pemilih dokumen Android muncul (bukan hanya permintaan kamera).
+- Pilih file DOCX, PDF, JPG, PNG, lalu uji satu jenis file lain.
+- Pada input gambar yang mendukung capture, pastikan pilihan kamera tetap tersedia.
+- Pastikan login, URL, navigasi, dan menu guru tetap berjalan.
+
+CATATAN STATUS
+Ini adalah source project yang telah diperbaiki dan disiapkan untuk build. APK belum dapat diklaim berhasil dibuat atau diuji di perangkat pada sesi ini karena lingkungan kerja tidak menyediakan Android SDK dan Gradle executable. Lakukan build dan pengujian perangkat sesuai langkah di atas.
