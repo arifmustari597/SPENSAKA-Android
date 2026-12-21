@@ -2,7 +2,7 @@ PROYEK ANDROID SPENSAKA - VERSI DIPERBARUI
 
 Nama aplikasi : SPENSAKA
 Website CBT   : https://cbt-spensaka.pages.dev/
-Versi         : 1.1
+Versi         : 1.2
 Jenis build   : APK debug untuk uji coba/pemasangan
 
 CARA MEMBUAT APK TANPA ANDROID STUDIO
@@ -36,3 +36,11 @@ CATATAN PENTING
 - APK ini adalah build debug untuk uji coba, bukan paket rilis Play Store.
 - Jika HP menolak memasang APK sebagai pembaruan karena tanda tangan berbeda dari APK sebelumnya, hapus aplikasi SPENSAKA lama terlebih dahulu, lalu pasang APK baru. Perhatikan bahwa menghapus aplikasi dapat menghapus data lokal aplikasi.
 - Login, soal, dan data CBT yang tersimpan di server Supabase tidak diubah oleh pembaruan ZIP Android ini.
+
+PERBAIKAN VERSI 1.2
+- Pemilih dokumen menggunakan ACTION_OPEN_DOCUMENT + CATEGORY_OPENABLE.
+- Mendukung gambar, DOC/DOCX, XLS/XLSX, dan PDF.
+- Mendukung pemilihan beberapa file bila input HTML meminta multiple.
+- Callback WebView menerima Uri[] dari dokumen/kamera dan diselesaikan saat batal.
+- Opsi kamera disediakan untuk input gambar; galeri/dokumen tetap melalui pemilih Android.
+- Tidak menambahkan izin penyimpanan. Izin kamera/mikrofon lama tetap dipakai untuk fitur WebView.
