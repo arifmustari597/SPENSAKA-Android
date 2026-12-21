@@ -161,6 +161,11 @@ button.warn{background:linear-gradient(120deg,#ffad08,#ff7a00)}
  .accounts-filters>div:nth-child(n) label:before{font-size:19px}
  .accounts-filters input,.accounts-filters select{min-height:52px!important;padding:10px 9px!important;border-radius:13px!important;font-size:13px!important}
 }
+#aiWordImportCard{border:1px solid #c7dcff;background:linear-gradient(145deg,#fff,#f4f8ff)}
+#aiWordImportCard h2{color:#124a9b}
+#aiWordPreview{margin-top:14px}
+#aiWordPreview table{min-width:720px}
+#aiSaveQuestions{background:linear-gradient(120deg,#087b55,#0f9b70)}
 </style><style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese&display=swap');
 .tf-table{width:100%;border-collapse:collapse;margin:12px 0}
@@ -495,7 +500,17 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 </section>
 <section id="tab-questions" class="hidden">
 <div class="card"><h2>Kelola Soal</h2><p class="muted">Pilih ujian untuk melihat, menambah, mengubah, atau menghapus soal.</p><label>Pilih ujian</label><select id="questionExamSelect"><option value="">-- Pilih ujian --</option></select><div id="questionList" class="muted">Pilih ujian terlebih dahulu.</div></div>
-<div class="card"><h2>Impor Soal dari Word</h2><p class="muted">Pilih ujian, lalu unggah dokumen .docx sesuai template. Format mendukung PG, PG kompleks, Benar/Salah, serta Benar/Salah Tabel TKA ([BST]) dengan tepat 3 pernyataan.</p><button id="downloadWordTemplate" class="secondary">Unduh template impor soal Word</button><label>File soal Word (.docx)</label><input id="wordQuestionFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button id="importWordQuestions">Impor ke bank soal</button><div id="wordImportStatus" class="status">Pilih ujian dan dokumen Word.</div></div>
+<div class="card" id="aiWordImportCard">
+ <h2>✨ Impor Word dengan AI (Disarankan)</h2>
+ <p class="muted">Unggah dokumen Word (.docx) dengan format penulisan soal yang wajar. AI akan membaca soal, pilihan, dan kunci jawaban tanpa membuat pembahasan. Benar/Salah disusun sebagai tabel berisi tepat 3 pernyataan. Periksa pratinjau sebelum menyimpan ke bank soal.</p>
+ <label>Dokumen Word untuk dibaca AI (.docx)</label>
+ <input id="aiWordFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+ <button id="aiReadWord">Baca Word dengan AI</button>
+ <div id="aiWordStatus" class="status">Pilih ujian dan dokumen Word terlebih dahulu.</div>
+ <div id="aiWordPreview" class="hidden"></div>
+ <button id="aiSaveQuestions" class="hidden">Simpan hasil AI ke bank soal</button>
+</div>
+<div class="card"><h2>Impor Soal dari Word (Template)</h2><p class="muted">Gunakan cara ini jika dokumen sudah mengikuti template yang disediakan. Untuk dokumen Word dengan format bebas, gunakan fitur Impor Word dengan AI di atas.</p><button id="downloadWordTemplate" class="secondary">Unduh template impor soal Word</button><label>File soal Word (.docx)</label><input id="wordQuestionFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button id="importWordQuestions">Impor ke bank soal</button><div id="wordImportStatus" class="status">Pilih ujian dan dokumen Word.</div></div>
 <div id="questionPanel" class="card hidden">
 <h2 id="questionHeading">Tambah Soal</h2><input id="editQuestionId" type="hidden">
 <label>Stimulus / bacaan (opsional)</label><textarea id="qStimulus" rows="5" placeholder="Tulis bacaan, narasi, data, atau stimulus yang menjadi dasar pertanyaan."></textarea>
@@ -1071,6 +1086,91 @@ $('importWordQuestions').onclick=async()=>{
   $('wordImportStatus').textContent='Berhasil mengimpor '+count+' soal dan '+imageUrls.filter(Boolean).length+' gambar. Bacaan, stimulus, dan gambar akan tampil pada halaman siswa.';
   $('wordQuestionFile').value='';await loadQuestions(selectedQuestionExam);
  }catch(e){$('wordImportStatus').textContent='Impor gagal: '+e.message+'. Pastikan bucket question-images tersedia dan format Word sesuai template.'}
+ finally{btn.disabled=false}
+
+};
+
+// Impor Word berbantuan AI: hasil ditinjau guru sebelum disimpan.
+let aiParsedQuestions=[];
+$('aiReadWord').onclick=async()=>{
+ const file=$('aiWordFile').files[0];
+ if(!selectedQuestionExam){$('aiWordStatus').textContent='Pilih ujian terlebih dahulu pada bagian Kelola Soal.';return}
+ if(!file){$('aiWordStatus').textContent='Pilih dokumen Word (.docx) terlebih dahulu.';return}
+ if(!window.mammoth){$('aiWordStatus').textContent='Pustaka pembaca Word belum termuat. Periksa koneksi internet lalu muat ulang.';return}
+ const btn=$('aiReadWord');btn.disabled=true;$('aiSaveQuestions').classList.add('hidden');$('aiWordPreview').classList.add('hidden');aiParsedQuestions=[];
+ try{
+  $('aiWordStatus').textContent='Membaca isi dokumen Word...';
+  const buf=await file.arrayBuffer();
+  const converted=await mammoth.convertToHtml({arrayBuffer:buf});
+  const doc=new DOMParser().parseFromString(converted.value,'text/html');
+  const source=wordHtmlToPlainText(doc.body);
+  if(!source.trim())throw new Error('Dokumen tidak berisi teks yang dapat dibaca.');
+  if(source.length>90000)throw new Error('Dokumen terlalu panjang (maksimal 90.000 karakter per proses). Pisahkan dokumen menjadi beberapa file.');
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session?.access_token)throw new Error('Sesi guru berakhir. Silakan login kembali.');
+  const fnUrl=$('url')?.value?.trim().replace(/\/$/,'')||'https://akxdhigkqmfphmtovfdo.supabase.co';
+  const anonKey=$('key')?.value?.trim()||'';
+  $('aiWordStatus').textContent='AI sedang mengenali soal dan kunci jawaban. Mohon tunggu...';
+  const response=await fetch(fnUrl+'/functions/v1/import-questions-ai',{
+   method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':anonKey},
+   body:JSON.stringify({text:source})
+  });
+  const result=await response.json().catch(()=>({error:'Respons AI tidak valid'}));
+  if(!response.ok)throw new Error(result.error||('HTTP '+response.status));
+  aiParsedQuestions=Array.isArray(result.questions)?result.questions:[];
+  if(!aiParsedQuestions.length)throw new Error('AI tidak menemukan soal. Pastikan dokumen berisi pertanyaan.');
+  aiParsedQuestions=aiParsedQuestions.map((q,i)=>{
+   const type=String(q.type||'single');
+   if(!['single','multiple','true_false_table'].includes(type))throw new Error('Jenis soal nomor '+(i+1)+' tidak didukung.');
+   const options=Array.isArray(q.options)?q.options.map(x=>String(x??'').trim()):[];
+   const keys=Array.isArray(q.keys)?q.keys.map(Number):[];
+   if(!String(q.question||'').trim()||options.length<2||!keys.length||keys.some(k=>!Number.isInteger(k)||k<0||k>=options.length))throw new Error('Soal nomor '+(i+1)+' belum lengkap atau kuncinya tidak valid.');
+   if(type==='single'&&keys.length!==1)throw new Error('Kunci PG nomor '+(i+1)+' harus satu jawaban.');
+   if(type==='multiple'&&keys.length<2)throw new Error('Kunci PG kompleks nomor '+(i+1)+' harus lebih dari satu jawaban.');
+   if((type==='single'||type==='multiple')&&options.length!==4)throw new Error('Soal PG/PG kompleks nomor '+(i+1)+' harus memiliki pilihan A, B, C, dan D.');
+   if(type==='single'&&keys.length!==1)throw new Error('Soal PG nomor '+(i+1)+' harus memiliki tepat satu kunci.');
+   if(type==='multiple'&&keys.length<2)throw new Error('Soal PG kompleks nomor '+(i+1)+' harus memiliki minimal dua kunci.');
+   if(type==='true_false_table'&&(options.length!==3||keys.length!==3||keys.some(k=>k!==0&&k!==1)))throw new Error('Soal Benar/Salah nomor '+(i+1)+' harus tepat 3 pernyataan dengan kunci Benar/Salah.');
+   return {question:String(q.question).trim(),options,type,keys,points:3};
+  });
+  const wrap=document.createElement('div');wrap.className='tablewrap';
+  const table=document.createElement('table');
+  table.innerHTML='<thead><tr><th>No.</th><th>Jenis</th><th>Soal</th><th>Pilihan / Pernyataan</th><th>Kunci AI</th></tr></thead>';
+  const body=document.createElement('tbody');
+  aiParsedQuestions.forEach((q,i)=>{
+   const tr=document.createElement('tr');
+   const cells=[String(i+1),({single:'Pilihan Ganda A-D',multiple:'Pilihan Ganda Kompleks A-D',true_false_table:'Benar/Salah (3 pernyataan)'})[q.type],q.question,q.options.map((o,j)=>(q.type==='true_false_table'?String.fromCharCode(65+j)+'. ':q.type==='true_false'?'':String.fromCharCode(65+j)+'. ')+o).join('\n'),q.keys.map(k=>q.type==='true_false'?(['Benar','Salah'][k]):String.fromCharCode(65+k)).join(', ')];
+   cells.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr);
+  });
+  table.appendChild(body);wrap.appendChild(table);$('aiWordPreview').replaceChildren(wrap);
+  const note=document.createElement('p');note.className='muted';note.textContent='Ditemukan '+aiParsedQuestions.length+' soal. Periksa pertanyaan dan kunci jawaban sebelum menyimpan. AI tidak membuat pembahasan.';$('aiWordPreview').appendChild(note);
+  $('aiWordPreview').classList.remove('hidden');$('aiSaveQuestions').classList.remove('hidden');
+  $('aiWordStatus').textContent='Pembacaan selesai. Periksa pratinjau hasil AI.';
+ }catch(e){$('aiWordStatus').textContent='Impor AI gagal: '+e.message}
+ finally{btn.disabled=false}
+};
+$('aiSaveQuestions').onclick=async()=>{
+ if(!selectedQuestionExam||!aiParsedQuestions.length)return;
+ const btn=$('aiSaveQuestions');btn.disabled=true;
+ try{
+  let count=0;
+  for(const q of aiParsedQuestions){
+   const {data:created,error}=await sb.from('questions').insert({
+    exam_id:selectedQuestionExam,question_text:q.question,options:q.options,points:3,
+    question_type:q.type,question_image_url:null,option_image_urls:q.options.map(()=>null)
+   }).select('id').single();
+   if(error)throw error;
+   const keyPayload=(q.type==='single'||q.type==='multiple'||q.type==='true_false_table')
+    ?{correct_option:q.keys[0],correct_options:q.keys}
+    :{correct_option:q.keys[0],correct_options:[q.keys[0]]};
+   const {error:keyError}=await sb.from('answer_keys').insert({...keyPayload,question_id:created.id});
+   if(keyError)throw keyError;
+   count++;
+  }
+  $('aiWordStatus').textContent='Berhasil menyimpan '+count+' soal beserta kunci jawaban ke bank soal.';
+  $('aiWordFile').value='';$('aiWordPreview').classList.add('hidden');btn.classList.add('hidden');aiParsedQuestions=[];
+  await loadQuestions(selectedQuestionExam);
+ }catch(e){$('aiWordStatus').textContent='Penyimpanan belum selesai: '+e.message+'. Periksa bank soal agar tidak terjadi impor ganda.'}
  finally{btn.disabled=false}
 };
 
