@@ -1,39 +1,38 @@
-PROYEK ANDROID SPENSAKA
+PROYEK ANDROID SPENSAKA - VERSI DIPERBARUI
 
 Nama aplikasi : SPENSAKA
-Website CBT   : https://small-sound-82d0.arifmustari597.workers.dev/
-Ikon          : Logo SPENSAKA dari ZIP CBT yang diberikan.
+Website CBT   : https://cbt-spensaka.pages.dev/
+Versi         : 1.1
+Jenis build   : APK debug untuk uji coba/pemasangan
 
-CARA MEMBUAT APK TANPA MENGINSTAL ANDROID STUDIO DI LAPTOP
-APK dibangun secara online memakai GitHub Actions. Laptop hanya perlu browser dan internet.
+CARA MEMBUAT APK TANPA ANDROID STUDIO
+APK dibangun secara online memakai GitHub Actions. Cukup gunakan browser dan internet.
 
 A. Unggah proyek ke GitHub
-1. Buka https://github.com dan masuk/daftar akun.
-2. Klik tombol + lalu New repository.
-3. Isi nama repository: SPENSAKA-Android
-4. Pilih Private (disarankan), lalu klik Create repository.
-5. Pada halaman repository, pilih Add file > Upload files.
-6. Buka folder SPENSAKA_Android_Project hasil ekstrak ZIP ini.
-7. Pilih SEMUA ISI folder tersebut, termasuk folder tersembunyi .github. Seret ke halaman Upload files GitHub.
-   PENTING: unggah isi folder proyek, bukan folder induk SPENSAKA_Android_Project sebagai satu folder.
-8. Tunggu unggahan selesai, lalu klik Commit changes.
+1. Buka https://github.com dan masuk ke akun.
+2. Buka repository SPENSAKA-Android yang sudah digunakan.
+3. Ekstrak ZIP ini.
+4. Buka folder SPENSAKA-Android-main hasil ekstrak.
+5. Unggah SEMUA ISI folder SPENSAKA-Android-main ke halaman utama repository GitHub.
+   Pastikan folder .github ikut terunggah bersama folder SPENSAKA_Android_Project.
+6. Jika GitHub menanyakan konfirmasi, klik Commit changes.
 
-B. Jalankan proses build online
-1. Di repository GitHub, klik tab Actions.
-2. Jika diminta, klik I understand my workflows, go ahead and enable them.
-3. Pilih workflow Build APK SPENSAKA di sisi kiri.
-4. Klik Run workflow, lalu klik tombol hijau Run workflow.
-5. Tunggu sampai proses selesai dan tanda centang hijau muncul.
+B. Jalankan proses build APK
+1. Di repository GitHub, buka tab Actions.
+2. Pilih workflow Build APK SPENSAKA.
+3. Klik Run workflow, lalu klik tombol hijau Run workflow.
+4. Tunggu sampai proses selesai dan muncul tanda centang hijau.
 
 C. Unduh APK
-1. Buka hasil proses build yang bertanda centang hijau.
-2. Turun ke bagian Artifacts.
+1. Buka proses build yang bertanda centang hijau.
+2. Cari bagian Artifacts.
 3. Klik SPENSAKA-APK untuk mengunduh ZIP berisi APK.
-4. Ekstrak ZIP hasil unduhan. Di dalamnya ada app-debug.apk.
-5. Kirim app-debug.apk ke HP Android dan pasang. Jika diminta, izinkan pemasangan aplikasi dari sumber tersebut.
+4. Ekstrak ZIP hasil unduhan.
+5. Pasang file app-debug.apk di HP Android.
 
-CATATAN
-- Ini aplikasi WebView: saat dibuka langsung menuju portal CBT di atas.
-- Perubahan isi website CBT akan tampil melalui aplikasi selama HP terhubung internet.
-- APK debug cocok untuk uji coba/pemasangan terbatas. Untuk distribusi resmi jangka panjang, sebaiknya dibuat APK release yang ditandatangani.
-- Jika unggahan GitHub tidak menampilkan folder .github, aktifkan tampilan file tersembunyi di File Explorer atau unggah folder .github beserta file proyek.
+CATATAN PENTING
+- Aplikasi menggunakan WebView dan membuka https://cbt-spensaka.pages.dev/.
+- Perubahan pada website CBT akan tampil di aplikasi saat HP terhubung internet; perubahan website tidak perlu membangun APK ulang.
+- APK ini adalah build debug untuk uji coba, bukan paket rilis Play Store.
+- Jika HP menolak memasang APK sebagai pembaruan karena tanda tangan berbeda dari APK sebelumnya, hapus aplikasi SPENSAKA lama terlebih dahulu, lalu pasang APK baru. Perhatikan bahwa menghapus aplikasi dapat menghapus data lokal aplikasi.
+- Login, soal, dan data CBT yang tersimpan di server Supabase tidak diubah oleh pembaruan ZIP Android ini.
