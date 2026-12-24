@@ -47,6 +47,11 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#eaf2ff;color:#174
 .login-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.92fr);gap:24px;align-items:stretch;margin:24px auto 30px}.login-visual{position:relative;overflow:hidden;min-height:560px;border-radius:24px;background:linear-gradient(145deg,#0b2b5b,#1765b8 62%,#2b83cb);box-shadow:0 18px 42px #17345e20;color:white;padding:28px;display:flex;flex-direction:column;justify-content:space-between}.login-visual img{display:block;width:100%;height:auto;max-height:390px;min-height:260px;object-fit:contain;align-self:center;filter:drop-shadow(0 12px 18px #06234b22)}.visual-copy h2{color:white;font-size:clamp(24px,3vw,36px);line-height:1.15;margin:0 0 10px}.visual-copy p{color:#dcecff;line-height:1.6;margin:0;max-width:520px}.login-layout #loginCard{margin:0;padding:clamp(22px,3vw,36px);align-self:center;width:100%;box-shadow:0 18px 42px #17345e16;border-radius:24px}.login-layout #loginCard h2{font-size:25px}.login-layout #loginCard>p{line-height:1.6}.login-layout #loginCard button{min-height:48px}
 @media(max-width:760px){.login-layout{grid-template-columns:1fr;gap:14px;margin:16px auto 24px}.login-visual{min-height:0;padding:18px 18px 14px;border-radius:18px}.login-visual img{max-height:210px;order:0}.visual-copy{order:1}.visual-copy h2{font-size:23px}.login-layout #loginCard{padding:21px;border-radius:18px}}
 @media(max-width:520px){.timer{font-size:15px}.playerActions button{min-width:42%}}
+
+/* Perbaikan pemilih foto agar area tap nyaman di Android/iOS */
+.photo-picker{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin:10px 0 0;padding:13px 16px;border:2px solid #b9cde4;border-radius:14px;background:linear-gradient(100deg,#eaf4ff,#f7fbff);color:#17417e;font-weight:800;text-align:center;cursor:pointer;overflow:hidden;touch-action:manipulation}
+.photo-picker:active{background:#dcecff}
+.photo-picker input[type=file]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;opacity:0!important;cursor:pointer!important;z-index:2!important;border:0!important}
 </style>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese&display=swap');
@@ -98,16 +103,15 @@ main{max-width:920px;margin:0 auto;padding:0 16px}
  #loginCard button#loginBtn{font-size:17px}
 }
 </style>
-
-<style id="spensaka-camera-styles">
-.spensaka-exam-camera-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:14px;align-items:start}
-.spensaka-camera-panel{position:sticky;top:12px;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:16px;padding:10px;min-width:0}
-.spensaka-camera-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:8px;color:#173b70}
-.spensaka-live-badge{font-size:10px;border-radius:20px;padding:4px 7px;background:#e5e7eb;color:#475569;font-weight:800;white-space:nowrap}
-.spensaka-live-badge.live{background:#dcfce7;color:#166534}.spensaka-live-badge.off{background:#fee2e2;color:#991b1b}
-#spensakaStudentCamera{width:100%;aspect-ratio:4/3;object-fit:cover;background:#111827;border-radius:10px;transform:scaleX(-1)}
-.spensaka-camera-status{font-size:12px;margin:8px 0;color:#334155}.spensaka-camera-panel small{font-size:10px;color:#64748b}
-@media(max-width:760px){.spensaka-exam-camera-layout{grid-template-columns:minmax(0,1fr)}.spensaka-camera-panel{position:static;grid-row:1}#spensakaStudentCamera{max-height:170px}}
+<style id="spensaka-answer-type-style">
+/* Bentuk pilihan sesuai jenis soal */
+.answer-option{align-items:center;min-height:50px}
+.answer-option input[type="radio"]{width:21px;height:21px;min-width:21px;border-radius:50%;accent-color:#1765e8}
+.answer-option-multiple{border:1.5px solid #9db8d8;background:#fbfdff}
+.answer-option-multiple input[type="checkbox"]{width:22px;height:22px;min-width:22px;min-height:22px;border-radius:5px;accent-color:#1765e8}
+.answer-option-truefalse{border-radius:14px;background:#fbfdff}
+.answer-option-truefalse input[type="radio"]{width:22px;height:22px;min-width:22px}
+.answer-option-multiple:has(input:checked),.answer-option-truefalse:has(input:checked){background:#eaf3ff;border-color:#1765e8}
 </style>
 </head>
 <body>
@@ -153,28 +157,35 @@ main{max-width:920px;margin:0 auto;padding:0 16px}
 <div class="topline"><div><span class="muted">Peserta didik</span><h2 id="studentName" style="margin:3px 0"></h2><div class="muted" id="studentInfo"></div></div><button id="logoutBtn" class="secondary">Keluar</button></div>
 <div class="profile-row">
  <img id="studentPhoto" class="profile-photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e2e8f0'/%3E%3Ccircle cx='50' cy='36' r='18' fill='%2394a3b8'/%3E%3Cpath d='M15 100c3-25 17-37 35-37s32 12 35 37' fill='%2394a3b8'/%3E%3C/svg%3E" alt="Foto profil siswa">
- <div class="profile-controls"><b>Foto Profil Siswa</b><div class="muted">Unggah foto JPG, PNG, atau WEBP (maksimal 2 MB).</div><input id="studentPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><button id="uploadPhotoBtn" type="button" class="secondary">Simpan Foto Profil</button><div id="photoStatus" class="muted" aria-live="polite"></div></div>
+ <div class="profile-controls">
+ <b>Foto Profil Siswa</b>
+ <div class="muted">Unggah foto JPG, PNG, atau WEBP (maksimal 2 MB).</div>
+ <label class="photo-picker" for="studentPhotoFile">
+  <span aria-hidden="true">📷</span> Pilih Foto dari HP
+  <input id="studentPhotoFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-label="Pilih foto profil dari perangkat">
+ </label>
+ <button id="uploadPhotoBtn" type="button" class="secondary">Simpan Foto Profil</button>
+ <div id="photoStatus" class="muted" aria-live="polite"></div>
+</div>
 </div>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:17px 0">
 <h2>Ujian yang tersedia</h2>
 <p class="muted">Daftar ini hanya menampilkan ujian yang sudah dipublikasikan guru.</p>
+<div id="dashboardExitWarning" role="alert" style="display:block;margin:14px 0;padding:15px 16px;border:2px solid #f59e0b;border-radius:15px;background:#fff7ed;color:#9a3412;line-height:1.55;box-shadow:0 4px 12px #92400e12">
+ <div style="font-size:16px;font-weight:800;margin-bottom:5px">⚠️ PERINGATAN KETERTIBAN UJIAN</div>
+ <div style="font-weight:600">Jangan keluar dari halaman CBT atau berpindah aplikasi saat ujian berlangsung. Setiap kejadian akan dicatat. Jika mencapai <b>3 kali pelanggaran</b>, akses ujian akan dikunci dan siswa harus menghubungi guru/pengawas.</div>
+ <div id="dashboardExitStatus" style="margin-top:7px;font-size:13px;font-weight:700">Pilih ujian untuk melihat status pelanggaran.</div>
+</div>
 <button id="refreshBtn" class="secondary">Muat ulang ujian</button>
 <div id="examList" class="status" style="margin-top:12px">Memuat ujian...</div>
 </section>
 <section id="playerArea" class="card hidden">
  <div class="topline"><div><div class="muted" id="playerSubject"></div><h2 id="playerTitle">Ujian</h2></div><div id="timerBox" class="timer">Sisa waktu: --:--</div></div>
+ <div id="exitWarningBox" role="alert" style="display:none;margin:12px 0;padding:14px 16px;border:1px solid #f59e0b;border-radius:14px;background:#fff7ed;color:#9a3412;font-weight:700;line-height:1.5">⚠️ Peringatan: jangan keluar atau berpindah aplikasi selama ujian. Pelanggaran: <span id="exitWarningCount">0</span>/3.</div>
  <div class="progress"><div id="progressBar"></div></div>
  <p class="muted" id="progressText">Soal 0 dari 0</p>
  <div class="question-nav" id="questionNav"><div class="question-nav-head"><span>Navigasi Soal</span><span class="muted" id="navSummary">0 dari 0 dijawab</span></div><div class="question-nav-grid" id="questionNavGrid"></div><div class="question-nav-legend"><span><i class="legend-dot" style="background:#e2e8f0"></i>Belum dijawab</span><span><i class="legend-dot" style="background:#86efac"></i>Sudah dijawab</span><span><i class="legend-dot" style="background:#2563eb"></i>Soal aktif</span></div></div>
- <div class="spensaka-exam-camera-layout" id="spensakaExamCameraLayout">
-  <div id="questionHost"></div>
-  <aside id="spensakaCameraPanel" class="spensaka-camera-panel">
-   <div class="spensaka-camera-head"><strong>KAMERA PENGAWASAN</strong><span id="spensakaCameraLive" class="spensaka-live-badge">● MENYIAPKAN</span></div>
-   <video id="spensakaStudentCamera" autoplay muted playsinline></video>
-   <div id="spensakaCameraStatus" class="spensaka-camera-status">Kamera akan aktif saat ujian dimulai. Izinkan akses kamera depan.</div>
-   <small>Snapshot otomatis berkala selama ujian berlangsung.</small>
-  </aside>
- </div>
+ <div id="questionHost"></div>
  <div class="playerActions"><button id="prevQuestion" class="secondary">Sebelumnya</button><button id="nextQuestion">Berikutnya</button></div>
  <div style="margin:14px 0;text-align:center"><button id="submitExamBtn" class="hidden" style="background:#b91c1c;width:100%;font-weight:800">KIRIM JAWABAN</button><p id="submitHint" class="muted">Tombol kirim jawaban akan muncul saat sisa waktu 5 menit.</p></div>
  <div id="saveStatus" class="status">Jawaban akan tersimpan otomatis.</div>
@@ -185,29 +196,7 @@ main{max-width:920px;margin:0 auto;padding:0 16px}
 <div class="note"><b>Petunjuk:</b> Buka halaman ini melalui alamat HTTPS yang diberikan sekolah di aplikasi Exambro Gamada. Jangan membagikan email dan kata sandi kepada teman.</div>
 <div class="foot">CBT SMPN 1 Kasiman · Bojonegoro</div>
 </main>
-<script>
-// Load Supabase JS v2 from primary CDN, then automatic backup if blocked.
-(function loadSupabaseClient(){
- const sources=[
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
- ];
- let index=0;
- function loadNext(){
-  if(index>=sources.length){
-   window.supabaseLibraryLoadError=true;
-   console.error('Supabase JS gagal dimuat dari semua CDN.');
-   return;
-  }
-  const script=document.createElement('script');
-  script.src=sources[index++]; script.async=false;
-  script.onload=()=>{if(!window.supabase?.createClient)loadNext();};
-  script.onerror=loadNext;
-  document.head.appendChild(script);
- }
- loadNext();
-})();
-</script>
+<!-- Supabase dimuat bertahap oleh loadSupabaseLibrary() agar CDN yang gagal tidak memblokir halaman. -->
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 <script>
 let studentViolationAudioContext=null;
@@ -218,9 +207,51 @@ let sb=null, student=null, studentHeartbeatHandle=null, heartbeatExamId=null, he
 function status(msg,isError=false){$('loginStatus').textContent=msg;$('loginStatus').classList.toggle('error',isError)}
 function registerStatus(msg,isError=false){$('registerStatus').textContent=msg;$('registerStatus').classList.toggle('error',isError)}
 function cleanUrl(v){return v.trim().replace(/\/rest\/v1\/?$/,'').replace(/\/$/,'')}
-function initSupabase(){
+async function loadSupabaseLibrary(){
+ if(window.supabase?.createClient)return window.supabase;
+ // Utamakan berkas lokal bila supabase.min.js disimpan satu folder dengan siswa.html.
+ // Ini berguna untuk WebView Android yang membatasi sebagian CDN.
+ const classicUrls=[
+  './supabase.min.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js',
+  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js',
+  'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'
+ ];
+ const failed=[];
+ for(const src of classicUrls){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');let finished=false;
+    const timer=setTimeout(()=>{if(!finished){finished=true;script.remove();reject(new Error('Waktu pemuatan habis'));}},15000);
+    script.src=src;script.async=true;script.crossOrigin='anonymous';
+    script.onload=()=>{if(!finished){finished=true;clearTimeout(timer);window.supabase?.createClient?resolve():reject(new Error('Berkas termuat tetapi createClient tidak ditemukan'));}};
+    script.onerror=()=>{if(!finished){finished=true;clearTimeout(timer);script.remove();reject(new Error('Berkas/CDN tidak dapat diakses'));}};
+    document.head.appendChild(script);
+   });
+   if(window.supabase?.createClient)return window.supabase;
+  }catch(err){failed.push(src+': '+err.message);console.warn('Supabase UMD gagal:',src,err.message);}
+ }
+ // Fallback ESM, dipakai jika WebView menolak pemuatan script UMD.
+ const moduleUrls=[
+  'https://esm.sh/@supabase/supabase-js@2?bundle',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm',
+  'https://unpkg.com/@supabase/supabase-js@2?module'
+ ];
+ for(const src of moduleUrls){
+  try{
+   const mod=await import(src);
+   if(typeof mod.createClient==='function'){
+    window.supabase={...mod,createClient:mod.createClient};
+    return window.supabase;
+   }
+  }catch(err){failed.push(src+': '+err.message);console.warn('Supabase ESM gagal:',src,err.message);}
+ }
+ throw new Error('Pustaka Supabase belum dapat dimuat. Aktifkan akses internet aplikasi/Chrome dan izinkan akses HTTPS ke CDN. Jika memakai aplikasi Android, letakkan supabase.min.js satu folder dengan siswa.html.');
+}
+async function initSupabase(){
  const url=cleanUrl($('projectUrl').value),key=$('publishableKey').value.trim();
- if(!window.supabase?.createClient)throw new Error('Pustaka Supabase belum termuat. Periksa koneksi internet.');
+ await loadSupabaseLibrary();
  if(!sb)sb=window.supabase.createClient(url,key);
  return sb;
 }
@@ -260,7 +291,7 @@ $('loginBtn').onclick=async()=>{
  if(!email||!password){status('Masukkan email dan kata sandi akun siswa.',true);return}
  $('loginBtn').disabled=true;
  try{
-  sb=initSupabase();status('Memeriksa akun siswa...');
+  sb=await initSupabase();status('Memeriksa akun siswa...');
   const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
   await enterStudent(data.user.id);
  }catch(e){status('Tidak dapat masuk: '+e.message,true)}
@@ -274,7 +305,7 @@ $('registerBtn').onclick=async()=>{
  if(password!==confirmPassword){registerStatus('Konfirmasi password tidak sama.',true);return}
  $('registerBtn').disabled=true;
  try{
-  sb=initSupabase();registerStatus('Membuat akun dan menyimpan profil siswa...');
+  sb=await initSupabase();registerStatus('Membuat akun dan menyimpan profil siswa...');
   const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:fullName,student_code:nis,class_name:className,role:'student'}}});
   if(error)throw error;
   if(data.session&&data.user){
@@ -286,11 +317,22 @@ $('registerBtn').onclick=async()=>{
  }catch(e){registerStatus('Pendaftaran gagal: '+e.message,true)}
  finally{$('registerBtn').disabled=false}
 };
-let activeExam=null, activeAttempt=null, examQuestions=[], answers={}, questionIndex=0, timerHandle=null, saveHandle=null, deadlineMs=0, submitting=false, externalFormMode=false, externalFormUrl='';
+let activeExam=null, activeAttempt=null, examExitLocked=false, examExitCount=0, examQuestions=[], answers={}, questionIndex=0, timerHandle=null, saveHandle=null, deadlineMs=0, submitting=false, externalFormMode=false, externalFormUrl='';
 // Pengawasan ujian: catat saat CBT tidak lagi terlihat/aktif. Setiap jenis kejadian
 // memiliki jeda sendiri agar event blur + visibilitychange yang berdekatan tidak menggandakan log.
 const violationCooldowns=new Map();
 let violationWriteQueue=Promise.resolve();
+function renderExamExitWarning(count,locked=false){
+ examExitCount=Number(count)||0;examExitLocked=!!locked;
+ const box=$('exitWarningBox');if(!box)return;
+ box.style.display='block';$('exitWarningCount').textContent=String(Math.min(examExitCount,3));
+ if(locked){box.style.background='#fee2e2';box.style.borderColor='#ef4444';box.style.color='#991b1b';box.innerHTML='⛔ AKSES UJIAN DIKUNCI. Batas 3 kali keluar/perpindahan aplikasi telah tercapai. Hubungi guru untuk membuka kembali akses.';
+  clearInterval(timerHandle);clearTimeout(saveHandle);
+  const host=$('questionHost');if(host)host.innerHTML='<div class="status error"><b>Akses ujian dikunci.</b><br>Jawaban yang sudah tersimpan tetap berada di sistem. Silakan hubungi guru/pengawas untuk membuka kembali akses.</div>';
+  ['prevQuestion','nextQuestion','submitExamBtn'].forEach(id=>{const el=$(id);if(el)el.disabled=true;});
+ }else{box.style.background=examExitCount>=2?'#fff1f2':'#fff7ed';box.style.borderColor=examExitCount>=2?'#fb7185':'#f59e0b';box.style.color=examExitCount>=2?'#9f1239':'#9a3412';box.innerHTML='⚠️ Peringatan: jangan keluar atau berpindah aplikasi selama ujian. Pelanggaran: <span id="exitWarningCount">'+examExitCount+'</span>/3. '+(examExitCount===0?'Jaga halaman CBT tetap terbuka.':examExitCount===1?'Ini peringatan pertama.': 'Ini peringatan kedua. Satu kali lagi akan mengunci akses ujian.');}
+}
+async function refreshExamExitStatus(){if(!sb||!student?.id||!activeExam?.id)return;try{const {data,error}=await sb.rpc('cbt_student_exam_exit_status',{p_exam_id:activeExam.id});if(error)throw error;renderExamExitWarning(data?.violation_count||0,!!data?.locked);}catch(e){console.warn('Status peringatan keluar aplikasi:',e.message)}}
 async function recordStudentEvent(eventType,details,group=eventType){
  if(!sb||!student?.id||!activeExam?.id||!activeAttempt?.id||submitting)return;
  const now=Date.now(),last=violationCooldowns.get(group)||0;
@@ -302,7 +344,7 @@ async function recordStudentEvent(eventType,details,group=eventType){
  playStudentViolationAlarm();
  // Serialisasi penulisan agar event yang berdekatan tidak saling membatalkan.
  violationWriteQueue=violationWriteQueue.then(async()=>{
-  try{const {error}=await sb.from('exam_violations').insert(payload);if(error)console.warn('Catatan pengawasan:',error.message)}
+  try{const {error}=await sb.from('exam_violations').insert(payload);if(error)console.warn('Catatan pengawasan:',error.message);else await refreshExamExitStatus()}
   catch(e){console.warn('Gagal mengirim catatan pengawasan:',e.message)}
  });
  await violationWriteQueue;
@@ -339,23 +381,23 @@ async function loadExams(){
   const h=document.createElement('h3');h.textContent=e.title;el.appendChild(h);
   const p=document.createElement('p');p.className='muted';p.textContent=(e.subject||'Mata pelajaran')+' · Kelas '+(e.grade_level||'semua jenjang')+' · Durasi '+(e.duration_minutes||'-')+' menit';el.appendChild(p);
   const d=document.createElement('p');d.className='muted';d.textContent='Jadwal: '+(e.starts_at?new Date(e.starts_at).toLocaleString('id-ID'):'Sesuai arahan guru')+' sampai '+(e.ends_at?new Date(e.ends_at).toLocaleString('id-ID'):'Tidak ditentukan');el.appendChild(d);
+  const exitInfo=document.createElement('div');exitInfo.setAttribute('role','status');exitInfo.style.cssText='margin:10px 0;padding:11px 13px;border:1px solid #f59e0b;border-radius:12px;background:#fffbeb;color:#92400e;font-size:13px;line-height:1.5;font-weight:700';exitInfo.textContent='⚠️ Peringatan: jangan keluar atau berpindah aplikasi saat ujian. Batas 3 kali; pelanggaran ke-3 mengunci akses.';el.appendChild(exitInfo);
+  let examGate=null;
+  try{const gateResult=await sb.rpc('cbt_student_exam_exit_status',{p_exam_id:e.id});if(!gateResult.error)examGate=gateResult.data||{};else console.warn('Status keluar untuk kartu ujian:',gateResult.error.message)}catch(gateError){console.warn('Status keluar ujian tidak tersedia:',gateError.message)}
+  if(examGate){const n=Number(examGate.violation_count)||0;exitInfo.textContent=examGate.locked?'⛔ UJIAN TERKUNCI · Pelanggaran '+Math.min(n,3)+'/3. Hubungi guru untuk membuka akses.':'⚠️ Peringatan keluar aplikasi · '+Math.min(n,3)+'/3. '+(n===0?'Jaga halaman CBT tetap terbuka.':n===1?'Peringatan pertama.':n===2?'Peringatan kedua. Satu kali lagi akan mengunci ujian.':'');exitInfo.style.background=examGate.locked?'#fee2e2':n>=2?'#fff1f2':'#fffbeb';exitInfo.style.borderColor=examGate.locked?'#ef4444':n>=2?'#fb7185':'#f59e0b';exitInfo.style.color=examGate.locked?'#991b1b':n>=2?'#9f1239':'#92400e';}
   const b=document.createElement('button');
-  if(priorAttempt?.submitted_at){b.textContent='Sudah dikumpulkan';b.disabled=true}
+  if(examGate?.locked){b.textContent='Ujian terkunci · Hubungi guru';b.disabled=true;b.style.background='#991b1b';}
+  else if(priorAttempt?.submitted_at){b.textContent='Sudah dikumpulkan';b.disabled=true}
   else {b.textContent=priorAttempt?'Lanjutkan ujian':'Mulai ujian';b.onclick=()=>startExam(e,priorAttempt)}
   el.appendChild(b);$('examList').appendChild(el);
+  const dashboardStatus=$('dashboardExitStatus');if(dashboardStatus&&examGate){dashboardStatus.textContent='Status '+(e.subject||e.title)+': '+Math.min(Number(examGate.violation_count)||0,3)+'/3 pelanggaran'+(examGate.locked?' · AKSES TERKUNCI':'');} 
+
  }
 }
-
-// Kamera pengawasan SPENSAKA: video lokal + snapshot berkala ke Supabase Storage.
-let spensakaCameraStream=null,spensakaCameraTimer=null,spensakaCameraBusy=false,spensakaCameraEventsBound=false;
-function setSpensakaCameraState(state,message){const badge=$('spensakaCameraLive'),statusEl=$('spensakaCameraStatus');if(!badge||!statusEl)return;badge.className='spensaka-live-badge '+(state==='live'?'live':state==='off'?'off':'');badge.textContent=state==='live'?'● LIVE':state==='off'?'● TERPUTUS':'● MENYIAPKAN';statusEl.textContent=message;}
-async function stopSpensakaCamera(){if(spensakaCameraTimer){clearInterval(spensakaCameraTimer);spensakaCameraTimer=null}if(spensakaCameraStream){spensakaCameraStream.getTracks().forEach(t=>t.stop());spensakaCameraStream=null}const v=$('spensakaStudentCamera');if(v)v.srcObject=null;setSpensakaCameraState('off','Kamera tidak aktif.');}
-async function takeSpensakaSnapshot(){if(spensakaCameraBusy||!spensakaCameraStream||!activeExam?.id||!activeAttempt?.id||!student?.id||!sb)return;const video=$('spensakaStudentCamera');if(!video||video.readyState<2||!video.videoWidth)return;spensakaCameraBusy=true;try{const canvas=document.createElement('canvas');canvas.width=Math.min(video.videoWidth,960);canvas.height=Math.round(canvas.width*video.videoHeight/video.videoWidth);const ctx=canvas.getContext('2d');ctx.drawImage(video,0,0,canvas.width,canvas.height);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.68));if(!blob)throw new Error('Snapshot gagal dibuat');const stamp=Date.now(),path=student.id+'/'+activeExam.id+'/'+stamp+'.jpg';const {error:upErr}=await sb.storage.from('camera-snapshots').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'3600'});if(upErr)throw upErr;const {data:pub}=sb.storage.from('camera-snapshots').getPublicUrl(path);const {error:rowErr}=await sb.from('student_camera_snapshots').insert({student_id:student.id,exam_id:activeExam.id,attempt_id:activeAttempt.id,image_url:pub.publicUrl,storage_path:path,captured_at:new Date(stamp).toISOString(),camera_status:'live'});if(rowErr)throw rowErr;setSpensakaCameraState('live','Kamera aktif. Snapshot terakhir: '+new Date(stamp).toLocaleTimeString('id-ID'));}catch(e){console.warn('Snapshot kamera:',e.message);setSpensakaCameraState('live','Video aktif, tetapi snapshot gagal dikirim: '+e.message)}finally{spensakaCameraBusy=false}}
-async function startSpensakaCamera(){await stopSpensakaCamera();if(!navigator.mediaDevices?.getUserMedia){setSpensakaCameraState('off','Perangkat/browser tidak mendukung kamera.');return}setSpensakaCameraState('pending','Meminta izin kamera depan...');try{spensakaCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});const video=$('spensakaStudentCamera');video.srcObject=spensakaCameraStream;await video.play();setSpensakaCameraState('live','Kamera aktif. Snapshot otomatis setiap 60 detik.');await takeSpensakaSnapshot();spensakaCameraTimer=setInterval(takeSpensakaSnapshot,60000);spensakaCameraStream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{if(spensakaCameraTimer){clearInterval(spensakaCameraTimer);spensakaCameraTimer=null}setSpensakaCameraState('off','PERINGATAN: Kamera terputus. Periksa izin atau kamera perangkat.');recordStudentEvent('Kamera ujian terputus','Track kamera berhenti / ended.','camera');}));if(!spensakaCameraEventsBound){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeAttempt&&!spensakaCameraStream)startSpensakaCamera()});spensakaCameraEventsBound=true}}catch(e){setSpensakaCameraState('off','Kamera tidak aktif: '+e.message+'. Guru akan melihat status kamera tidak tersedia.');try{await sb.from('student_camera_snapshots').insert({student_id:student.id,exam_id:activeExam.id,attempt_id:activeAttempt.id,camera_status:'blocked',captured_at:new Date().toISOString()})}catch(_){}recordStudentEvent('Kamera tidak dapat diaktifkan','Izin kamera ditolak/tidak tersedia: '+e.message,'camera');}}
-
 async function startExam(exam,existingAttempt){
- prepareStudentViolationAudio();
- activeExam=exam;heartbeatExamId=exam.id;heartbeatAttemptId=null;sendStudentHeartbeat();submitting=false;answers={};questionIndex=0;
+ prepareStudentViolationAudio();activeExam=exam;
+ try{const {data:gate,error}=await sb.rpc('cbt_student_exam_exit_status',{p_exam_id:exam.id});if(error)throw error;if(gate?.locked){alert('Akses ujian ini dikunci karena sudah 3 kali keluar atau berpindah aplikasi. Silakan hubungi guru untuk membuka kembali akses.');return;}renderExamExitWarning(gate?.violation_count||0,false);}catch(e){alert('Status pembatasan keluar aplikasi belum dapat diperiksa: '+e.message+'. Hubungi guru/operator sebelum memulai ujian.');return;}
+ heartbeatExamId=exam.id;heartbeatAttemptId=null;sendStudentHeartbeat();submitting=false;answers={};questionIndex=0;
  $('studentArea').classList.add('hidden');$('submittedArea').classList.add('hidden');$('playerArea').classList.remove('hidden');
  $('playerTitle').textContent=exam.title;$('playerSubject').textContent=exam.subject||'Ujian';
  $('questionHost').textContent='Menyiapkan ujian...';
@@ -382,8 +424,7 @@ async function startExam(exam,existingAttempt){
   const started=new Date(activeAttempt.started_at).getTime();
   deadlineMs=started+(Number(exam.duration_minutes)||60)*60000;
   if(existingAttempt?.submitted_at){showSubmitted();return}
-  if(externalFormMode)renderExternalGoogleForm();else startSpensakaCamera();
-  renderQuestion();updateTimer();clearInterval(timerHandle);timerHandle=setInterval(updateTimer,1000);
+  if(externalFormMode)renderExternalGoogleForm();else renderQuestion();updateTimer();clearInterval(timerHandle);timerHandle=setInterval(updateTimer,1000);
  }catch(e){$('questionHost').textContent='Tidak dapat memulai ujian: '+e.message;setSaveStatus('Periksa akses tabel questions dan attempts serta jalankan SQL pembaruan.',true)}
 }
 function updateTimer(){
@@ -457,7 +498,8 @@ function renderQuestion(){
   const table=document.createElement('table');table.className='tf-table';const thead=document.createElement('thead');thead.innerHTML='<tr><th>No.</th><th>Pernyataan</th><th>Benar</th><th>Salah</th></tr>';table.appendChild(thead);const tbody=document.createElement('tbody');
   opts.forEach((opt,i)=>{const tr=document.createElement('tr');const no=document.createElement('td');no.textContent=String(i+1);tr.appendChild(no);const td=document.createElement('td');const statement=document.createElement('div');statement.textContent=String(opt||'');td.appendChild(statement);const optionImage=(q.option_image_urls||[])[i];if(optionImage){const im=document.createElement('img');im.src=optionImage;im.alt='Gambar pernyataan '+(i+1);im.loading='lazy';im.style.maxWidth='min(100%,320px)';im.style.maxHeight='240px';im.style.objectFit='contain';im.style.display='block';im.style.marginTop='6px';td.appendChild(im)}tr.appendChild(td);[0,1].forEach(v=>{const cell=document.createElement('td');const input=document.createElement('input');input.type='radio';input.name='answer_'+q.id+'_'+i;input.value=String(v);input.checked=Array.isArray(answers[q.id])&&Number(answers[q.id][i])===v;input.onchange=()=>{const arr=Array.isArray(answers[q.id])?[...answers[q.id]]:[];arr[i]=v;answers[q.id]=arr;scheduleSave();renderQuestionStateOnly(q)};cell.appendChild(input);tr.appendChild(cell)});tbody.appendChild(tr)});table.appendChild(tbody);card.appendChild(table);
  }else opts.forEach((opt,i)=>{
-  const label=document.createElement('label');label.className='answer-option';
+  const label=document.createElement('label');
+  label.className='answer-option'+(type==='multiple'?' answer-option-multiple':'')+(type==='true_false'?' answer-option-truefalse':'');
   const input=document.createElement('input');input.type=type==='multiple'?'checkbox':'radio';input.name='answer_'+q.id;input.value=String(i);
   const current=answers[q.id];input.checked=type==='multiple'?Array.isArray(current)&&current.includes(i):Number(current)===i;
   input.onchange=()=>{
@@ -466,7 +508,9 @@ function renderQuestion(){
    scheduleSave();renderQuestionStateOnly(q);
   };
   label.appendChild(input);
-  const text=document.createElement('span');text.textContent=String.fromCharCode(65+i)+'. '+opt;label.appendChild(text);
+  const text=document.createElement('span');
+  text.textContent=type==='multiple'||type==='true_false'?String(opt):String.fromCharCode(65+i)+'. '+opt;
+  label.appendChild(text);
   const imageUrl=(q.option_image_urls||[])[i];if(imageUrl){const im=document.createElement('img');im.src=imageUrl;im.alt='Gambar opsi '+String.fromCharCode(65+i);im.style.maxWidth='160px';im.style.display='block';label.appendChild(im)}
   card.appendChild(label);
  });
@@ -480,7 +524,6 @@ async function saveAnswers(){
  if(error)setSaveStatus('Gagal menyimpan otomatis: '+error.message,true);else setSaveStatus('Tersimpan otomatis · '+new Date().toLocaleTimeString('id-ID'));
 }
 async function submitExam(auto=false){
- await stopSpensakaCamera();
  if(!activeAttempt||submitting)return;
  const remaining=deadlineMs-Date.now();
  if(!auto&&remaining>5*60000){
@@ -509,6 +552,20 @@ $('submitExamBtn').onclick=()=>externalFormMode?submitExternalForm():submitExam(
 
 $('backToExams').onclick=()=>{ $('submittedArea').classList.add('hidden');$('studentArea').classList.remove('hidden');loadExams()};
 $('refreshBtn').onclick=loadExams;
+$('studentPhotoFile').addEventListener('change',()=>{
+ const file=$('studentPhotoFile').files?.[0];
+ if(!file){$('photoStatus').textContent='Belum ada foto yang dipilih.';return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+  $('photoStatus').textContent='Format harus JPG, PNG, atau WEBP.';
+  return;
+ }
+ if(file.size>2*1024*1024){
+  $('photoStatus').textContent='Ukuran foto maksimal 2 MB.';
+  return;
+ }
+ $('photoStatus').textContent='Foto dipilih: '+file.name+' — tekan Simpan Foto Profil.';
+ try{$('studentPhoto').src=URL.createObjectURL(file);}catch(e){}
+});
 $('uploadPhotoBtn').onclick=async()=>{
  const file=$('studentPhotoFile').files?.[0];
  if(!file){$('photoStatus').textContent='Pilih foto terlebih dahulu.';return;}
@@ -519,9 +576,9 @@ $('uploadPhotoBtn').onclick=async()=>{
  $('uploadPhotoBtn').disabled=true;$('photoStatus').textContent='Mengunggah foto...';
  try{
   // Bucket Avatar: setiap siswa menyimpan foto pada folder UID miliknya.
-  const {error:upErr}=await sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+  const {error:upErr}=await sb.storage.from('avatar').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
   if(upErr)throw upErr;
-  const {data:urlData}=sb.storage.from('avatars').getPublicUrl(path);
+  const {data:urlData}=sb.storage.from('avatar').getPublicUrl(path);
   const photoUrl=urlData.publicUrl;
   // Simpan URL melalui RPC khusus agar siswa hanya dapat mengubah avatar miliknya.
   const {error:dbErr}=await sb.rpc('set_student_avatar_url',{p_avatar_url:photoUrl});
@@ -533,7 +590,7 @@ $('uploadPhotoBtn').onclick=async()=>{
  finally{$('uploadPhotoBtn').disabled=false;}
 };
 
-$('logoutBtn').onclick=async()=>{await stopSpensakaCamera();const btn=$('logoutBtn');btn.disabled=true;try{if(sb)await sb.auth.signOut();status('Anda berhasil keluar. Setiap login berikutnya akan dihitung sebagai satu kesempatan login.');}catch(e){status('Gagal keluar: '+e.message,true);return}finally{btn.disabled=false}clearInterval(timerHandle);clearTimeout(saveHandle);clearInterval(studentHeartbeatHandle);student=null;$('studentArea').classList.add('hidden');$('playerArea').classList.add('hidden');$('submittedArea').classList.add('hidden');$('loginCard').classList.remove('hidden');$('password').value='';};
+$('logoutBtn').onclick=async()=>{const btn=$('logoutBtn');btn.disabled=true;try{if(sb)await sb.auth.signOut();status('Anda berhasil keluar. Setiap login berikutnya akan dihitung sebagai satu kesempatan login.');}catch(e){status('Gagal keluar: '+e.message,true);return}finally{btn.disabled=false}clearInterval(timerHandle);clearTimeout(saveHandle);clearInterval(studentHeartbeatHandle);student=null;$('studentArea').classList.add('hidden');$('playerArea').classList.add('hidden');$('submittedArea').classList.add('hidden');$('loginCard').classList.remove('hidden');$('password').value='';};
 </script>
 <script>
 if ('serviceWorker' in navigator) {
