@@ -682,8 +682,10 @@ $('connect').onclick=async()=>{
   teacher=p;const pinOK=await verifyTeacherPin(p.id);if(!pinOK){await sb.auth.signOut();say('Akses dashboard dibatalkan. Silakan masuk kembali.');return}
   $('setup').classList.add('hidden');$('app').classList.remove('hidden');showTab('dashboard');
   $('welcome').textContent='Selamat datang, '+(p.full_name||email)+' ('+p.role+').';
-  await loadTeacherAvatar();startLiveNotifications();
-  await loadExams();say('Koneksi berhasil. Anda masuk sebagai guru.');
+  say('Koneksi berhasil. Anda masuk sebagai guru.');
+  // Data pendukung berjalan paralel setelah verifikasi akun dan PIN.
+  const jobs=[loadTeacherAvatar(),loadExams(),Promise.resolve().then(()=>startLiveNotifications())];
+  await Promise.allSettled(jobs);
  }catch(e){say('Gagal masuk: '+e.message)}finally{$('connect').disabled=false}
 };
 $('logout').onclick=async()=>{if(sb)await sb.auth.signOut();location.reload()};
