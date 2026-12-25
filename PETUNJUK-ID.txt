@@ -1,0 +1,39 @@
+SPENSAKA SMART CBT - PROYEK APK ANDROID
+
+Dua aplikasi terpisah:
+1) Guru: https://cbt-spensaka.pages.dev/guru.html
+2) Siswa: https://cbt-spensaka.pages.dev/siswa.html
+
+APK ini adalah pembungkus Android WebView. Konten tetap diambil dari website,
+sehingga perubahan guru.html/siswa.html di GitHub dan deploy Cloudflare akan
+terlihat saat aplikasi dibuka ulang dan mendapat koneksi internet. APK tidak
+menyimpan salinan halaman CBT.
+
+PENTING:
+- Uji dahulu pada HP Android.
+- Pastikan URL guru.html dan siswa.html memang halaman login yang benar.
+- APK debug hasil GitHub Actions untuk uji coba, bukan rilis Play Store.
+- Untuk distribusi luas, buat signing key dan APK release yang ditandatangani.
+- Fitur impor Word memakai pemilih file Android; pastikan diuji pada perangkat.
+- Bila website memakai alur login/pop-up atau unduhan khusus, mungkin perlu
+  penyesuaian setelah pengujian.
+
+CARA BUILD VIA GITHUB (tanpa Android Studio di HP):
+1. Ekstrak ZIP ini.
+2. Upload folder SPENSAKA_CBT_Android dan file workflow ke repositori GitHub
+   proyek (jaga agar folder dan jalurnya persis).
+3. Pastikan branch utama bernama main. Jika nama branch berbeda, sesuaikan
+   workflow build-apk.yml.
+4. Buka tab Actions di GitHub.
+5. Pilih "Build SPENSAKA CBT APKs", lalu tekan Run workflow.
+6. Setelah selesai, buka hasil workflow dan unduh artifact "SPENSAKA-CBT-APK".
+7. Ekstrak artifact. Akan ada APK Guru dan APK Siswa.
+8. Kirim APK yang sesuai kepada guru/siswa untuk dipasang. Android mungkin
+   meminta izin memasang aplikasi dari sumber tersebut.
+
+Paket aplikasi:
+- id.sch.spensaka.cbt.guru
+- id.sch.spensaka.cbt.siswa
+
+Pembaruan website tidak memerlukan build APK ulang. Build APK ulang hanya
+diperlukan bila mengubah kode aplikasi Android, nama, ikon, atau konfigurasi.
