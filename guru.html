@@ -1125,17 +1125,24 @@ $('importWordQuestions').onclick=async()=>{
 
 // Impor Word berbantuan AI: hasil ditinjau guru sebelum disimpan.
 let aiParsedQuestions=[];
+let aiWordImages=[]; let aiImageUrls=[];
 $('aiReadWord').onclick=async()=>{
  const file=$('aiWordFile').files[0];
  if(!selectedQuestionExam){$('aiWordStatus').textContent='Pilih ujian terlebih dahulu pada bagian Kelola Soal.';return}
  if(!file){$('aiWordStatus').textContent='Pilih dokumen Word (.docx) terlebih dahulu.';return}
  if(!window.mammoth){$('aiWordStatus').textContent='Pustaka pembaca Word belum termuat. Periksa koneksi internet lalu muat ulang.';return}
- const btn=$('aiReadWord');btn.disabled=true;$('aiSaveQuestions').classList.add('hidden');$('aiWordPreview').classList.add('hidden');aiParsedQuestions=[];
+ const btn=$('aiReadWord');btn.disabled=true;$('aiSaveQuestions').classList.add('hidden');$('aiWordPreview').classList.add('hidden');aiParsedQuestions=[];aiWordImages=[];aiImageUrls=[];
  try{
   $('aiWordStatus').textContent='Membaca isi dokumen Word...';
   const buf=await file.arrayBuffer();
   const converted=await mammoth.convertToHtml({arrayBuffer:buf});
   const doc=new DOMParser().parseFromString(converted.value,'text/html');
+  doc.querySelectorAll('img').forEach((img,i)=>{
+   const src=img.getAttribute('src')||'';
+   if(!/^data:image\/(png|jpeg|webp|gif);base64,/i.test(src))throw new Error('Gambar Word ke-'+(i+1)+' tidak didukung. Gunakan PNG atau JPG.');
+   aiWordImages.push(src);
+   img.replaceWith(doc.createTextNode('[CBTIMG_'+i+']'));
+  });
   const source=wordHtmlToPlainText(doc.body);
   if(!source.trim())throw new Error('Dokumen tidak berisi teks yang dapat dibaca.');
   if(source.length>90000)throw new Error('Dokumen terlalu panjang (maksimal 90.000 karakter per proses). Pisahkan dokumen menjadi beberapa file.');
@@ -1164,21 +1171,29 @@ $('aiReadWord').onclick=async()=>{
    if(type==='single'&&keys.length!==1)throw new Error('Soal PG nomor '+(i+1)+' harus memiliki tepat satu kunci.');
    if(type==='multiple'&&keys.length<2)throw new Error('Soal PG kompleks nomor '+(i+1)+' harus memiliki minimal dua kunci.');
    if(type==='true_false_table'&&(options.length!==3||keys.length!==3||keys.some(k=>k!==0&&k!==1)))throw new Error('Soal Benar/Salah nomor '+(i+1)+' harus tepat 3 pernyataan dengan kunci Benar/Salah.');
-   return {question:String(q.question).trim(),options,type,keys,points:3};
+   if(options.some(o=>[...o.matchAll(/\[CBTIMG_\d+\]/g)].length>1))throw new Error('Pilihan jawaban soal nomor '+(i+1)+' memiliki lebih dari satu gambar; gunakan maksimal satu gambar per pilihan.');
+   const imageText=[q.question,...options].join(' ');
+   const imageIndexes=[...new Set([...imageText.matchAll(/\[CBTIMG_(\d+)\]/g)].map(m=>Number(m[1])))];
+   return {question:String(q.question).trim(),options,type,keys,points:3,imageIndexes};
   });
   const wrap=document.createElement('div');wrap.className='tablewrap';
   const table=document.createElement('table');
   table.innerHTML='<thead><tr><th>No.</th><th>Jenis</th><th>Soal</th><th>Pilihan / Pernyataan</th><th>Kunci AI</th></tr></thead>';
   const body=document.createElement('tbody');
+  const usedImages=new Set(aiParsedQuestions.flatMap(q=>q.imageIndexes));
   aiParsedQuestions.forEach((q,i)=>{
    const tr=document.createElement('tr');
    const cells=[String(i+1),({single:'Pilihan Ganda A-D',multiple:'Pilihan Ganda Kompleks A-D',true_false_table:'Benar/Salah (3 pernyataan)'})[q.type],q.question,q.options.map((o,j)=>(q.type==='true_false_table'?String.fromCharCode(65+j)+'. ':q.type==='true_false'?'':String.fromCharCode(65+j)+'. ')+o).join('\n'),q.keys.map(k=>q.type==='true_false'?(['Benar','Salah'][k]):String.fromCharCode(65+k)).join(', ')];
-   cells.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr);
+   cells.forEach((v,j)=>{const td=document.createElement('td');td.textContent=v;
+    if(j===2)q.imageIndexes.forEach(idx=>{if(aiWordImages[idx]){const im=document.createElement('img');im.src=aiWordImages[idx];im.alt='Gambar Word '+(idx+1);im.style.maxWidth='180px';im.style.display='block';td.appendChild(im);}});
+    tr.appendChild(td)});body.appendChild(tr);
   });
   table.appendChild(body);wrap.appendChild(table);$('aiWordPreview').replaceChildren(wrap);
   const note=document.createElement('p');note.className='muted';note.textContent='Ditemukan '+aiParsedQuestions.length+' soal. Periksa pertanyaan dan kunci jawaban sebelum menyimpan. AI tidak membuat pembahasan.';$('aiWordPreview').appendChild(note);
-  $('aiWordPreview').classList.remove('hidden');$('aiSaveQuestions').classList.remove('hidden');
-  $('aiWordStatus').textContent='Pembacaan selesai. Periksa pratinjau hasil AI.';
+  const missing=aiWordImages.map((_,i)=>i).filter(i=>!usedImages.has(i));
+  if(missing.length){const warning=document.createElement('p');warning.textContent='PERINGATAN: '+missing.length+' gambar belum terhubung ke soal oleh AI. Impor ulang setelah memeriksa dokumen; penyimpanan dinonaktifkan agar gambar tidak hilang.';$('aiWordPreview').appendChild(warning);}
+  $('aiWordPreview').classList.remove('hidden');if(!missing.length)$('aiSaveQuestions').classList.remove('hidden');
+  $('aiWordStatus').textContent=missing.length?'Periksa penempatan gambar yang belum terhubung.':'Pembacaan selesai. Periksa pratinjau hasil AI dan gambar.';
  }catch(e){$('aiWordStatus').textContent='Impor AI gagal: '+e.message}
  finally{btn.disabled=false}
 };
@@ -1187,10 +1202,16 @@ $('aiSaveQuestions').onclick=async()=>{
  const btn=$('aiSaveQuestions');btn.disabled=true;
  try{
   let count=0;
+  for(let i=0;i<aiWordImages.length;i++){
+   if(aiImageUrls[i])continue;
+   const res=await fetch(aiWordImages[i]);const blob=await res.blob();
+   const ext=blob.type.split('/')[1].replace('jpeg','jpg');
+   aiImageUrls[i]=await uploadQuestionImage(new File([blob],'word-'+i+'.'+ext,{type:blob.type}),null);
+  }
   for(const q of aiParsedQuestions){
    const {data:created,error}=await sb.from('questions').insert({
-    exam_id:selectedQuestionExam,question_text:q.question,options:q.options,points:3,
-    question_type:q.type,question_image_url:null,option_image_urls:q.options.map(()=>null)
+    exam_id:selectedQuestionExam,question_text:q.question.replace(/\[CBTIMG_\d+\]/g,'').trim()+[...new Set([...q.question.matchAll(/\[CBTIMG_(\d+)\]/g)].map(m=>Number(m[1])))].slice(1).map(i=>'<p><img src="'+esc(aiImageUrls[i])+'" alt="Gambar Word"></p>').join(''),options:q.options.map(o=>o.replace(/\[CBTIMG_\d+\]/g,'').trim()),points:3,
+    question_type:q.type,question_image_url:(q.question.match(/\[CBTIMG_(\d+)\]/)||[])[1]!==undefined?aiImageUrls[Number(q.question.match(/\[CBTIMG_(\d+)\]/)[1])]:null,option_image_urls:q.options.map(o=>{const m=o.match(/\[CBTIMG_(\d+)\]/);return m?aiImageUrls[Number(m[1])]:null})
    }).select('id').single();
    if(error)throw error;
    const keyPayload=(q.type==='single'||q.type==='multiple'||q.type==='true_false_table')
