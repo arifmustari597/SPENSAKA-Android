@@ -1125,13 +1125,38 @@ $('importWordQuestions').onclick=async()=>{
 
 // Impor Word berbantuan AI: hasil ditinjau guru sebelum disimpan.
 let aiParsedQuestions=[];
+let aiImportRows=[];
 let aiWordImages=[]; let aiImageUrls=[];
+
+function aiMarkerIndexes(text){
+ return [...new Set([...String(text||'').matchAll(/\[CBTIMG_(\d+)\]|\[\[IMAGE:img(\d+)\]\]/gi)].map(m=>m[1]!==undefined?Number(m[1]):Number(m[2])-1).filter(i=>i>=0&&i<aiWordImages.length))];
+}
+function aiCleanText(text){return String(text||'').replace(/\[CBTIMG_\d+\]|\[\[IMAGE:img\d+\]\]/gi,'').trim();}
+function aiMappingCount(index){return aiParsedQuestions.reduce((n,q)=>n+q.questionIndexes.filter(i=>i===index).length+q.optionIndexes.reduce((m,ids)=>m+ids.filter(i=>i===index).length,0),0);}
+function aiOptionText(text,ids){return aiCleanText(text)||(ids.length?'Lihat gambar pilihan jawaban.':'');}
+function aiQuestionText(text,ids){return aiCleanText(text)||(ids.length?'Perhatikan gambar berikut.':'');}
+function aiBackendIndexes(ids){
+ return [...new Set((Array.isArray(ids)?ids:[]).flatMap(v=>typeof v==='string'&&/^img\d+$/i.test(v)?[Number(v.slice(3))-1]:[]).filter(i=>i>=0&&i<aiWordImages.length))];
+}
+function aiAllIndexes(q){return [...new Set([...q.questionIndexes,...q.optionIndexes.flat()])];}
+function aiAddMapping(q,slot,index){
+ // Each manual assignment moves the image to one destination.
+ if(aiImportRows.some(Boolean))throw new Error("Impor sudah sebagian tersimpan. Selesaikan penyimpanan sebelum mengubah penempatan.");
+ aiParsedQuestions.forEach(item=>{
+  item.questionIndexes=item.questionIndexes.filter(i=>i!==index);
+  item.optionIndexes=item.optionIndexes.map(ids=>ids.filter(i=>i!==index));
+  item.imageIndexes=aiAllIndexes(item);
+ });
+ if(slot===-1)q.questionIndexes.push(index);
+ else q.optionIndexes[slot].push(index);
+ q.imageIndexes=aiAllIndexes(q);
+}
 $('aiReadWord').onclick=async()=>{
  const file=$('aiWordFile').files[0];
  if(!selectedQuestionExam){$('aiWordStatus').textContent='Pilih ujian terlebih dahulu pada bagian Kelola Soal.';return}
  if(!file){$('aiWordStatus').textContent='Pilih dokumen Word (.docx) terlebih dahulu.';return}
  if(!window.mammoth){$('aiWordStatus').textContent='Pustaka pembaca Word belum termuat. Periksa koneksi internet lalu muat ulang.';return}
- const btn=$('aiReadWord');btn.disabled=true;$('aiSaveQuestions').classList.add('hidden');$('aiWordPreview').classList.add('hidden');aiParsedQuestions=[];aiWordImages=[];aiImageUrls=[];
+ const btn=$('aiReadWord');btn.disabled=true;$('aiSaveQuestions').classList.add('hidden');$('aiWordPreview').classList.add('hidden');aiParsedQuestions=[];aiImportRows=[];aiWordImages=[];aiImageUrls=[];
  try{
   $('aiWordStatus').textContent='Membaca isi dokumen Word...';
   const buf=await file.arrayBuffer();
@@ -1164,17 +1189,18 @@ $('aiReadWord').onclick=async()=>{
    if(!['single','multiple','true_false_table'].includes(type))throw new Error('Jenis soal nomor '+(i+1)+' tidak didukung.');
    const options=Array.isArray(q.options)?q.options.map(x=>String(x??'').trim()):[];
    const keys=Array.isArray(q.keys)?q.keys.map(Number):[];
-   if(!String(q.question||'').trim()||options.length<2||!keys.length||keys.some(k=>!Number.isInteger(k)||k<0||k>=options.length))throw new Error('Soal nomor '+(i+1)+' belum lengkap atau kuncinya tidak valid.');
+   if((!aiCleanText(q.question)&&!aiMarkerIndexes(q.question).length&&!aiBackendIndexes(q.questionImageIds).length)||options.length<2||!keys.length||keys.some(k=>!Number.isInteger(k)||k<0||k>=options.length))throw new Error('Soal nomor '+(i+1)+' belum lengkap atau kuncinya tidak valid.');
    if(type==='single'&&keys.length!==1)throw new Error('Kunci PG nomor '+(i+1)+' harus satu jawaban.');
    if(type==='multiple'&&keys.length<2)throw new Error('Kunci PG kompleks nomor '+(i+1)+' harus lebih dari satu jawaban.');
    if((type==='single'||type==='multiple')&&options.length!==4)throw new Error('Soal PG/PG kompleks nomor '+(i+1)+' harus memiliki pilihan A, B, C, dan D.');
    if(type==='single'&&keys.length!==1)throw new Error('Soal PG nomor '+(i+1)+' harus memiliki tepat satu kunci.');
    if(type==='multiple'&&keys.length<2)throw new Error('Soal PG kompleks nomor '+(i+1)+' harus memiliki minimal dua kunci.');
    if(type==='true_false_table'&&(options.length!==3||keys.length!==3||keys.some(k=>k!==0&&k!==1)))throw new Error('Soal Benar/Salah nomor '+(i+1)+' harus tepat 3 pernyataan dengan kunci Benar/Salah.');
-   if(options.some(o=>[...o.matchAll(/\[CBTIMG_\d+\]/g)].length>1))throw new Error('Pilihan jawaban soal nomor '+(i+1)+' memiliki lebih dari satu gambar; gunakan maksimal satu gambar per pilihan.');
-   const imageText=[q.question,...options].join(' ');
-   const imageIndexes=[...new Set([...imageText.matchAll(/\[CBTIMG_(\d+)\]/g)].map(m=>Number(m[1])))];
-   return {question:String(q.question).trim(),options,type,keys,points:3,imageIndexes};
+   if(options.some((o,j)=>new Set([...aiMarkerIndexes(o),...aiBackendIndexes(q.optionImageIds?.[j])]).size>1))throw new Error('Pilihan jawaban soal nomor '+(i+1)+' memiliki lebih dari satu gambar; gunakan maksimal satu gambar per pilihan.');
+   const questionIndexes=[...new Set([...aiMarkerIndexes(q.question),...aiBackendIndexes(q.questionImageIds)])];
+   const optionIndexes=options.map((o,j)=>[...new Set([...aiMarkerIndexes(o),...aiBackendIndexes(q.optionImageIds?.[j])])]);
+   const imageIndexes=[...new Set([...questionIndexes,...optionIndexes.flat()])];
+   return {question:String(q.question).trim(),options,type,keys,points:3,imageIndexes,questionIndexes,optionIndexes};
   });
   const wrap=document.createElement('div');wrap.className='tablewrap';
   const table=document.createElement('table');
@@ -1182,23 +1208,66 @@ $('aiReadWord').onclick=async()=>{
   const body=document.createElement('tbody');
   const usedImages=new Set(aiParsedQuestions.flatMap(q=>q.imageIndexes));
   aiParsedQuestions.forEach((q,i)=>{
-   const tr=document.createElement('tr');
-   const cells=[String(i+1),({single:'Pilihan Ganda A-D',multiple:'Pilihan Ganda Kompleks A-D',true_false_table:'Benar/Salah (3 pernyataan)'})[q.type],q.question,q.options.map((o,j)=>(q.type==='true_false_table'?String.fromCharCode(65+j)+'. ':q.type==='true_false'?'':String.fromCharCode(65+j)+'. ')+o).join('\n'),q.keys.map(k=>q.type==='true_false'?(['Benar','Salah'][k]):String.fromCharCode(65+k)).join(', ')];
+   const tr=document.createElement('tr');tr.dataset.aiQuestionIndex=i;
+   const cells=[String(i+1),({single:'Pilihan Ganda A-D',multiple:'Pilihan Ganda Kompleks A-D',true_false_table:'Benar/Salah (3 pernyataan)'})[q.type],aiQuestionText(q.question,q.questionIndexes),q.options.map((o,j)=>(q.type==='true_false_table'?String.fromCharCode(65+j)+'. ':q.type==='true_false'?'':String.fromCharCode(65+j)+'. ')+aiOptionText(o,q.optionIndexes[j])).join('\n'),q.keys.map(k=>q.type==='true_false_table'?(['Benar','Salah'][k]):String.fromCharCode(65+k)).join(', ')];
    cells.forEach((v,j)=>{const td=document.createElement('td');td.textContent=v;
-    if(j===2)q.imageIndexes.forEach(idx=>{if(aiWordImages[idx]){const im=document.createElement('img');im.src=aiWordImages[idx];im.alt='Gambar Word '+(idx+1);im.style.maxWidth='180px';im.style.display='block';td.appendChild(im);}});
+    if(j===2)q.questionIndexes.forEach(idx=>{if(aiWordImages[idx]){const im=document.createElement('img');im.src=aiWordImages[idx];im.alt='Gambar Word '+(idx+1);im.style.maxWidth='180px';im.style.display='block';td.appendChild(im);}});
+    if(j===3){td.replaceChildren();q.options.forEach((o,oi)=>{const line=document.createElement('div');line.textContent=String.fromCharCode(65+oi)+'. '+aiOptionText(o,q.optionIndexes[oi]);q.optionIndexes[oi].forEach(idx=>{const im=document.createElement('img');im.src=aiWordImages[idx];im.alt='Gambar pilihan '+String.fromCharCode(65+oi);im.style.cssText='display:block;max-width:180px';line.appendChild(im);});td.appendChild(line);});}
     tr.appendChild(td)});body.appendChild(tr);
   });
   table.appendChild(body);wrap.appendChild(table);$('aiWordPreview').replaceChildren(wrap);
   const note=document.createElement('p');note.className='muted';note.textContent='Ditemukan '+aiParsedQuestions.length+' soal. Periksa pertanyaan dan kunci jawaban sebelum menyimpan. AI tidak membuat pembahasan.';$('aiWordPreview').appendChild(note);
   const missing=aiWordImages.map((_,i)=>i).filter(i=>!usedImages.has(i));
-  if(missing.length){const warning=document.createElement('p');warning.textContent='PERINGATAN: '+missing.length+' gambar belum terhubung ke soal oleh AI. Impor ulang setelah memeriksa dokumen; penyimpanan dinonaktifkan agar gambar tidak hilang.';$('aiWordPreview').appendChild(warning);}
-  $('aiWordPreview').classList.remove('hidden');if(!missing.length)$('aiSaveQuestions').classList.remove('hidden');
-  $('aiWordStatus').textContent=missing.length?'Periksa penempatan gambar yang belum terhubung.':'Pembacaan selesai. Periksa pratinjau hasil AI dan gambar.';
+  const renderImageMapping=()=>{
+   $('aiImageMapping')?.remove();
+   const used=new Set(aiParsedQuestions.flatMap(aiAllIndexes));
+   const pending=aiWordImages.map((_,i)=>i).filter(i=>aiMappingCount(i)!==1);
+   const panel=document.createElement('section');panel.id='aiImageMapping';
+   const heading=document.createElement('h3');heading.textContent='Pemasangan gambar Word';panel.appendChild(heading);
+   const info=document.createElement('p');info.textContent=pending.length?pending.length+' gambar belum dipastikan. Pilih nomor soal dan lokasi gambar sebelum menyimpan.':'Semua gambar sudah memiliki lokasi. Periksa kembali pratinjau sebelum menyimpan.';panel.appendChild(info);
+   // Show every image, not only missing ones, so an AI assignment can be corrected.
+   aiWordImages.forEach((src,index)=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0;padding:10px;border:1px solid #aaa;border-radius:8px';
+    const img=document.createElement('img');img.src=src;img.alt='Gambar '+(index+1);img.style.maxWidth='150px';img.style.maxHeight='110px';row.appendChild(img);
+    const label=document.createElement('label');label.textContent='Gambar '+(index+1)+' — ';const select=document.createElement('select');
+    const add=(value,text)=>{const opt=document.createElement('option');opt.value=value;opt.textContent=text;select.appendChild(opt);};
+    add('','-- Pilih lokasi --');
+    let current='';
+    aiParsedQuestions.forEach((q,qi)=>{
+     add(qi+':-1','Soal '+(qi+1)+' — gambar pertanyaan/stimulus');
+     if(q.questionIndexes.includes(index))current=qi+':-1';
+     q.optionIndexes.forEach((ids,oi)=>{
+      add(qi+':'+oi,'Soal '+(qi+1)+' — pilihan '+String.fromCharCode(65+oi));
+      if(ids.includes(index))current=qi+':'+oi;
+     });
+    });
+    select.value=current;
+    select.onchange=()=>{
+     if(!select.value){
+      aiParsedQuestions.forEach(q=>{q.questionIndexes=q.questionIndexes.filter(i=>i!==index);q.optionIndexes=q.optionIndexes.map(ids=>ids.filter(i=>i!==index));q.imageIndexes=aiAllIndexes(q);});
+     }else{
+      const [qi,slot]=select.value.split(':').map(Number);aiAddMapping(aiParsedQuestions[qi],slot,index);
+     }
+     const preview=$('aiWordPreview');
+     aiParsedQuestions.forEach((q,qi)=>{const tr=preview.querySelector('tr[data-ai-question-index="'+qi+'"]');if(!tr)return;const cells=tr.querySelectorAll('td');if(cells.length<4)return;cells[2].textContent=aiQuestionText(q.question,q.questionIndexes);q.questionIndexes.forEach(idx=>{const im=document.createElement('img');im.src=aiWordImages[idx];im.style.cssText='display:block;max-width:180px';cells[2].appendChild(im);});cells[3].replaceChildren();q.options.forEach((o,oi)=>{const line=document.createElement('div');line.textContent=String.fromCharCode(65+oi)+'. '+aiOptionText(o,q.optionIndexes[oi]);q.optionIndexes[oi].forEach(idx=>{const im=document.createElement('img');im.src=aiWordImages[idx];im.style.cssText='display:block;max-width:180px';line.appendChild(im);});cells[3].appendChild(line);});});
+     renderImageMapping();
+    };
+    label.appendChild(select);row.appendChild(label);panel.appendChild(row);
+   });
+   $('aiWordPreview').appendChild(panel);
+   $('aiSaveQuestions').classList.toggle('hidden',pending.length>0);
+   $('aiWordStatus').textContent=pending.length?'Lengkapi '+pending.length+' penempatan gambar sebelum menyimpan.':'Pembacaan selesai. Periksa pratinjau dan simpan.';
+  };
+  $('aiWordPreview').classList.remove('hidden');renderImageMapping();
  }catch(e){$('aiWordStatus').textContent='Impor AI gagal: '+e.message}
  finally{btn.disabled=false}
 };
 $('aiSaveQuestions').onclick=async()=>{
  if(!selectedQuestionExam||!aiParsedQuestions.length)return;
+ if(aiParsedQuestions.some(q=>q.options.some((o,j)=>!aiCleanText(o)&&!q.optionIndexes[j].length))){$('aiWordStatus').textContent='Ada pilihan tanpa teks dan tanpa gambar. Periksa penempatan sebelum menyimpan.';return;}
+ if(aiParsedQuestions.some(q=>q.optionIndexes.some(ids=>ids.length>1))){$('aiWordStatus').textContent='Setiap pilihan jawaban hanya mendukung satu gambar. Periksa penempatan.';return;}
+ const assigned=new Set(aiParsedQuestions.flatMap(aiAllIndexes));
+ if(aiWordImages.some((_,i)=>aiMappingCount(i)!==1)){$('aiWordStatus').textContent='Lengkapi penempatan semua gambar sebelum menyimpan.';return;}
  const btn=$('aiSaveQuestions');btn.disabled=true;
  try{
   let count=0;
@@ -1208,17 +1277,27 @@ $('aiSaveQuestions').onclick=async()=>{
    const ext=blob.type.split('/')[1].replace('jpeg','jpg');
    aiImageUrls[i]=await uploadQuestionImage(new File([blob],'word-'+i+'.'+ext,{type:blob.type}),null);
   }
-  for(const q of aiParsedQuestions){
-   const {data:created,error}=await sb.from('questions').insert({
-    exam_id:selectedQuestionExam,question_text:q.question.replace(/\[CBTIMG_\d+\]/g,'').trim()+[...new Set([...q.question.matchAll(/\[CBTIMG_(\d+)\]/g)].map(m=>Number(m[1])))].slice(1).map(i=>'<p><img src="'+esc(aiImageUrls[i])+'" alt="Gambar Word"></p>').join(''),options:q.options.map(o=>o.replace(/\[CBTIMG_\d+\]/g,'').trim()),points:3,
-    question_type:q.type,question_image_url:(q.question.match(/\[CBTIMG_(\d+)\]/)||[])[1]!==undefined?aiImageUrls[Number(q.question.match(/\[CBTIMG_(\d+)\]/)[1])]:null,option_image_urls:q.options.map(o=>{const m=o.match(/\[CBTIMG_(\d+)\]/);return m?aiImageUrls[Number(m[1])]:null})
+  for(const [rowIndex,q] of aiParsedQuestions.entries()){
+   let created=aiImportRows[rowIndex];
+   if(!created){
+   const {data:inserted,error}=await sb.from('questions').insert({
+    exam_id:selectedQuestionExam,
+    question_text:aiQuestionText(q.question,q.questionIndexes)+q.questionIndexes.slice(1).map(i=>'<p><img src="'+esc(aiImageUrls[i])+'" alt="Gambar Word"></p>').join(''),
+    options:q.options.map((o,j)=>aiOptionText(o,q.optionIndexes[j])),points:q.points??3,
+    question_type:q.type,
+    question_image_url:q.questionIndexes.length?aiImageUrls[q.questionIndexes[0]]:null,
+    option_image_urls:q.optionIndexes.map(ids=>ids.length?aiImageUrls[ids[0]]:null)
    }).select('id').single();
    if(error)throw error;
+   created=inserted;aiImportRows[rowIndex]=created;
+   }
+   if(created.keySaved){count++;continue;}
    const keyPayload=(q.type==='single'||q.type==='multiple'||q.type==='true_false_table')
     ?{correct_option:q.keys[0],correct_options:q.keys}
     :{correct_option:q.keys[0],correct_options:[q.keys[0]]};
    const {error:keyError}=await sb.from('answer_keys').insert({...keyPayload,question_id:created.id});
    if(keyError)throw keyError;
+   created.keySaved=true;
    count++;
   }
   $('aiWordStatus').textContent='Berhasil menyimpan '+count+' soal beserta kunci jawaban ke bank soal.';
