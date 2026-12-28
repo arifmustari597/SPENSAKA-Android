@@ -772,8 +772,8 @@ if($('uploadTeacherPhoto'))$('uploadTeacherPhoto').onclick=async()=>{
  if(file.size>2*1024*1024){$('teacherPhotoStatus').textContent='Ukuran foto maksimal 2 MB.';return}
  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=teacher.id+'/profil.'+ext;
  $('uploadTeacherPhoto').disabled=true;$('teacherPhotoStatus').textContent='Mengunggah foto...';
- try{const {error:upErr}=await sb.storage.from('avatar').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(upErr)throw upErr;
- const {data}=sb.storage.from('avatar').getPublicUrl(path),photoUrl=data.publicUrl;const {error:rpcErr}=await sb.rpc('set_teacher_avatar_url',{p_avatar_url:photoUrl});if(rpcErr)throw rpcErr;
+ try{const {error:upErr}=await sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(upErr)throw upErr;
+ const {data}=sb.storage.from('avatars').getPublicUrl(path),photoUrl=data.publicUrl;const {error:rpcErr}=await sb.rpc('set_teacher_avatar_url',{p_avatar_url:photoUrl});if(rpcErr)throw rpcErr;
  $('teacherPhoto').src=photoUrl+'?v='+Date.now();$('teacherPhotoStatus').textContent='Foto profil guru berhasil disimpan.';
  }catch(e){$('teacherPhotoStatus').textContent='Gagal menyimpan foto: '+e.message+'. Jalankan SQL_FITUR_GURU_FOTO_DAN_NOTIFIKASI.sql.'}finally{$('uploadTeacherPhoto').disabled=false}
 };
