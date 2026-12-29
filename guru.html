@@ -88,6 +88,15 @@ th{background:#eef4fc;color:#173b70}td,th{padding:12px;border-bottom:1px solid #
 @media(max-width:600px){.accounts-heading{flex-wrap:wrap}.accounts-heading-icon{width:52px;height:52px}.accounts-refresh{width:100%;margin:0}.accounts-card{padding:13px}.accounts-stats{gap:8px}.accounts-stat{padding:12px}.accounts-stat strong{font-size:21px}.accounts-filters{grid-template-columns:1fr 1fr}}
 
 
+
+/* Jam dan tanggal selalu terlihat pada seluruh menu dashboard */
+.dashboard-topbar{position:sticky!important;top:0!important;z-index:1000!important;margin-top:0!important;backdrop-filter:blur(12px);}
+.spensaka-live-clock{margin-left:auto;min-width:205px;padding:9px 15px;border:1px solid #9ccaff;border-radius:12px;background:linear-gradient(135deg,#eff8ff,#fff);text-align:right;box-shadow:0 4px 14px #155eef12}
+.spensaka-clock-date{font-size:12px;font-weight:700;color:#24518c;line-height:1.4}
+.spensaka-clock-time{font-size:25px;font-weight:900;letter-spacing:1px;color:#0758d9;font-variant-numeric:tabular-nums;line-height:1.2}
+.spensaka-clock-zone{font-size:10px;color:#64748b;font-weight:700;letter-spacing:.5px}
+@media(max-width:600px){.dashboard-topbar{top:0!important;gap:8px;padding:10px!important}.spensaka-live-clock{order:3;width:100%;min-width:0;margin:0;text-align:center;padding:7px 10px}.spensaka-clock-time{font-size:22px}.dashboard-topbar .teacher-welcome{flex:1;min-width:120px}}
+
 /* Pembaruan tampilan cerah + tombol keluar di kiri atas */
 body{background:linear-gradient(180deg,#eaf5ff 0,#f7fbff 320px,#eef5ff 100%);color:#16366b}
 header{background:linear-gradient(110deg,#b9ddff,#e4f4ff 60%,#bde9ff);color:#123b78}
@@ -548,7 +557,7 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
  <button id="teacherPinCancel" type="button" class="secondary">Batal dan keluar</button>
  </div></div>
 <div id="app" class="hidden">
-<div class="card dashboard-topbar"><button class="logout-top" id="logout" type="button">↪ Keluar</button><div class="teacher-welcome"><span class="tag">Guru terverifikasi</span><p id="welcome"></p></div></div>
+<div class="card dashboard-topbar"><button class="logout-top" id="logout" type="button">↪ Keluar</button><div class="teacher-welcome"><span class="tag">Guru terverifikasi</span><p id="welcome"></p></div><div class="spensaka-live-clock" aria-live="off"><div class="spensaka-clock-date" id="spensakaClockDate">Memuat hari dan tanggal...</div><div class="spensaka-clock-time" id="spensakaClockTime">00:00:00</div><div class="spensaka-clock-zone">WIB · Waktu Indonesia Barat</div></div></div>
 <div class="dashboard-layout">
 <nav class="nav">
 <button data-tab="dashboard" class="active">Dashboard Utama</button>
@@ -575,6 +584,7 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 </div>
 <div class="card"><h2>Daftar Ujian Terbaru</h2><p class="muted">Pilih Manajemen Ujian untuk membuat, mengubah, atau mempublikasikan ujian.</p><div id="dashLatestExams" class="status">Memuat ringkasan ujian...</div></div>
 <div class="card"><h2>Akses Cepat</h2><p class="muted">Gunakan menu di sebelah kiri untuk mengelola soal, akun siswa, hasil ujian, dan pengawasan.</p><button type="button" onclick="document.querySelector('[data-tab=accounts]').click()">Kelola Akun Siswa</button><button type="button" class="secondary" onclick="document.querySelector('[data-tab=exams]').click()">Buka Manajemen Ujian</button></div>
+<div class="card" id="dashboardAiTools"><h2>✨ Pusat AI Dokumen & Google</h2><p class="muted">Baca dokumen Word dengan AI, periksa hasilnya, lalu simpan ke Bank Soal CBT. Integrasi Google Form tersedia pada menu tersendiri.</p><div class="actions"><button type="button" onclick="showTab('questions');setTimeout(()=>document.getElementById('aiWordFile')?.focus(),100)">📄 Buka AI Baca Word</button><button type="button" class="secondary" onclick="showTab('googleforms')">📝 Integrasi Google Form</button><button type="button" class="secondary" onclick="window.open('https://drive.google.com/drive/my-drive','_blank','noopener')">☁️ Buka Google Drive</button></div><p class="muted">Catatan: penyimpanan otomatis hasil AI ke Google Drive atau pembuatan Google Form dari Word memerlukan Apps Script Google yang diberi izin. Tombol Drive membuka Drive; belum mengunggah otomatis.</p></div>
 </section>
 <section id="tab-exams">
 <div class="card">
@@ -592,7 +602,7 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 <div class="card"><h2>Kelola Soal</h2><p class="muted">Pilih ujian untuk melihat, menambah, mengubah, atau menghapus soal.</p><label>Pilih ujian</label><select id="questionExamSelect"><option value="">-- Pilih ujian --</option></select><div id="questionList" class="muted">Pilih ujian terlebih dahulu.</div></div>
 <div class="card" id="aiWordImportCard">
  <h2>✨ Impor Word dengan AI (Disarankan)</h2>
- <p class="muted">Unggah dokumen Word (.docx) dengan format penulisan soal yang wajar. AI akan membaca soal, pilihan, dan kunci jawaban tanpa membuat pembahasan. Benar/Salah disusun sebagai tabel berisi tepat 3 pernyataan. Periksa pratinjau sebelum menyimpan ke bank soal.</p>
+ <p class="muted">Unggah dokumen Word (.docx). AI membaca soal, pilihan, dan kunci jawaban tanpa membuat pembahasan. Benar/Salah disusun sebagai tabel berisi tepat 3 pernyataan. Periksa pratinjau sebelum menyimpan ke bank soal. Setelah tersimpan, gunakan Integrasi Google Form untuk alur Form yang sudah dikonfigurasi.</p>
  <label>Dokumen Word untuk dibaca AI (.docx)</label>
  <input id="aiWordFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
  <button id="aiReadWord">Baca Word dengan AI</button>
@@ -679,26 +689,6 @@ let sb=null,teacher=null,examCache=[],selectedQuestionExam=null,presenceChannel=
 let violationAudioContext=null,violationSoundEnabled=false;
 function prepareViolationAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;violationAudioContext=violationAudioContext||new AC();if(violationAudioContext.state==='suspended')violationAudioContext.resume().catch(()=>{});}catch(e){console.warn('Audio peringatan tidak tersedia:',e)}}
 function playViolationAlarm(){try{if(!violationSoundEnabled||!violationAudioContext)return;const ctx=violationAudioContext;if(ctx.state==='suspended')ctx.resume().catch(()=>{});if(ctx.state!=='running')return;const now=ctx.currentTime;[0,0.24,0.48].forEach((offset,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=i===1?880:660;gain.gain.setValueAtTime(0.0001,now+offset);gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.16);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+offset);osc.stop(now+offset+0.17);});}catch(e){console.warn('Alarm tidak dapat diputar:',e)}}
-
-function wordHtmlToPlainText(root){
-  if(!root)return '';
-  const blockTags=new Set(['P','DIV','SECTION','ARTICLE','H1','H2','H3','H4','H5','H6','LI','TR','TABLE','UL','OL','BLOCKQUOTE']);
-  function walk(node){
-    if(node.nodeType===Node.TEXT_NODE)return node.nodeValue||'';
-    if(node.nodeType!==Node.ELEMENT_NODE && node.nodeType!==Node.DOCUMENT_FRAGMENT_NODE)return '';
-    const tag=node.nodeType===Node.ELEMENT_NODE?node.tagName:'';
-    if(tag==='BR')return '\n';
-    if(tag==='IMG')return node.getAttribute('alt')||'';
-    let value='';
-    for(const child of node.childNodes)value+=walk(child);
-    if(blockTags.has(tag))value+='\n';
-    return value;
-  }
-  return walk(root).replace(/\u00a0/g,' ')
-    .replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n')
-    .replace(/\n{3,}/g,'\n\n').trim();
-}
-
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function say(msg){$('globalStatus').textContent=msg}
@@ -792,8 +782,8 @@ if($('uploadTeacherPhoto'))$('uploadTeacherPhoto').onclick=async()=>{
  if(file.size>2*1024*1024){$('teacherPhotoStatus').textContent='Ukuran foto maksimal 2 MB.';return}
  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=teacher.id+'/profil.'+ext;
  $('uploadTeacherPhoto').disabled=true;$('teacherPhotoStatus').textContent='Mengunggah foto...';
- try{const {error:upErr}=await sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(upErr)throw upErr;
- const {data}=sb.storage.from('avatars').getPublicUrl(path),photoUrl=data.publicUrl;const {error:rpcErr}=await sb.rpc('set_teacher_avatar_url',{p_avatar_url:photoUrl});if(rpcErr)throw rpcErr;
+ try{const {error:upErr}=await sb.storage.from('avatar').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(upErr)throw upErr;
+ const {data}=sb.storage.from('avatar').getPublicUrl(path),photoUrl=data.publicUrl;const {error:rpcErr}=await sb.rpc('set_teacher_avatar_url',{p_avatar_url:photoUrl});if(rpcErr)throw rpcErr;
  $('teacherPhoto').src=photoUrl+'?v='+Date.now();$('teacherPhotoStatus').textContent='Foto profil guru berhasil disimpan.';
  }catch(e){$('teacherPhotoStatus').textContent='Gagal menyimpan foto: '+e.message+'. Jalankan SQL_FITUR_GURU_FOTO_DAN_NOTIFIKASI.sql.'}finally{$('uploadTeacherPhoto').disabled=false}
 };
@@ -1652,10 +1642,23 @@ document.getElementById('printLoginCards')?.addEventListener('click',()=>{
  Password: <b>Atur/reset melalui guru</b>
  </div><img class="login-print-qr" src="${loginCardQrData}" alt="QR Login SPENSAKA"></div></article>`).join('');
  win.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Kartu Login ${loginCardEscape(className)}</title><style>
- body{font-family:Arial,sans-serif;margin:0;color:#102b63}.print-title{text-align:center;margin:0 0 14px}.login-print-grid{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.login-print-card{border:1.5px solid #183b78;border-radius:10px;padding:10px;break-inside:avoid;min-height:125px}.login-print-head{font-weight:900;font-size:12px;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px}.login-print-body{display:flex;gap:10px;align-items:center}.login-print-photo{width:64px;height:78px;object-fit:cover;border:1px solid #cbd5e1;border-radius:5px}.login-print-info{font-size:10px;line-height:1.6;flex:1;min-width:0}.login-print-name{font-size:13px;font-weight:900}.login-print-qr{width:68px;height:68px;object-fit:contain;flex:0 0 68px;border:1px solid #dbe3ef;border-radius:5px}@page{size:A4;margin:10mm}@media print{.print-title{display:none}}</style></head><body><h3 class="print-title">KARTU LOGIN SISWA · KELAS ${loginCardEscape(className)}</h3><main class="login-print-grid">${cards}</main><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+ body{font-family:Arial,sans-serif;margin:0;color:#102b63}.print-title{text-align:center;margin:0 0 14px}.login-print-grid{display:grid;grid-template-columns:1fr 1fr;gap:8mm}.login-print-card{border:1.5px solid #183b78;border-radius:10px;padding:10px;break-inside:avoid;min-height:125px}.login-print-head{font-weight:900;font-size:12px;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:8px}.login-print-body{display:flex;gap:10px;align-items:center}.login-print-photo{width:64px;height:78px;object-fit:cover;border:1px solid #cbd5e1;border-radius:5px}.login-print-info{font-size:10px;line-height:1.6;flex:1;min-width:0}.login-print-name{font-size:13px;font-weight:900}.login-print-qr{width:68px;height:68px;object-fit:contain;flex:0 0 68px;border:1px solid #dbe3ef;border-radius:5px}@page{size:A4;margin:10mm}@media print{.print-title{display:none}}</style></head><body><h3 class="print-title">KARTU LOGIN SISWA · KELAS ${loginCardEscape(className)}</h3><main class="login-print-grid">${cards}</main><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script>
+</body></html>`);
  win.document.close();
  if(status)status.textContent='Siap mencetak '+students.length+' kartu siswa kelas '+className+'.';
 });
+</script><script>
+(function(){
+ function updateSpensakaClock(){
+  const now=new Date();
+  const dateEl=document.getElementById('spensakaClockDate');
+  const timeEl=document.getElementById('spensakaClockTime');
+  if(dateEl) dateEl.textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  if(timeEl) timeEl.textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
+ }
+ updateSpensakaClock();
+ setInterval(updateSpensakaClock,1000);
+})();
 </script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const toggle=document.getElementById('toggleTeacherPassword');
