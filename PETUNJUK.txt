@@ -1,16 +1,1 @@
-CBT SPENSAKA - LOGIN GURU REVISI
-
-Isi ZIP:
-- guru.html: file dashboard dengan tampilan login yang diperbaiki.
-
-Perbaikan:
-- Tulisan "Guru Hebat Pendidikan Berkualitas" yang menutupi foto dihapus.
-- Foto guru ditampilkan tanpa overlay di area wajah.
-- Tampilan foto di HP disesuaikan agar proporsional.
-- Sistem login Supabase, verifikasi PIN, dan fitur dashboard dipertahankan dari file sumber.
-
-Pemasangan:
-1. Cadangkan guru.html lama terlebih dahulu.
-2. Ekstrak ZIP ini.
-3. Ganti file guru.html lama dengan guru.html dari ZIP.
-4. Uji login pada situs CBT. Jangan hapus cadangan sampai semua fitur teruji.
+Ganti guru.html di GitHub dengan file ini. Teks monitoring sudah dibuat lebih kontras dan tebal. File siswa.html tidak perlu diganti.
