@@ -203,6 +203,37 @@ body:has(#studentArea:not(.hidden))>main>.note,body:has(#studentArea:not(.hidden
 }
 </style>
 
+
+<style id="sp-welcome-contrast-fix">
+/* Kontras teks kartu sambutan: pastikan tidak mewarisi warna putih dari dasbor biru. */
+.sp-dashboard-new .sp-welcome,
+.sp-dashboard-new .sp-welcome > div:first-child {
+  color: #092b68 !important;
+}
+.sp-dashboard-new .sp-welcome h1,
+.sp-dashboard-new .sp-welcome h3,
+.sp-dashboard-new .sp-welcome p,
+.sp-dashboard-new .sp-welcome span {
+  color: #092b68 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+.sp-dashboard-new .sp-welcome p {
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+.sp-dashboard-new .sp-welcome-art {
+  color: #092b68 !important;
+  opacity: 1 !important;
+}
+@media (max-width: 700px) {
+  .sp-dashboard-new .sp-welcome p {
+    color: #092b68 !important;
+    font-size: clamp(14px, 3.7vw, 18px) !important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header>
