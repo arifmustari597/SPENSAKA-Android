@@ -1,10 +1,19 @@
-PERBAIKAN CBT SPENSAKA – GENERATOR SOAL AI GEMINI
+PERBAIKAN CBT SPENSAKA – PERANGKAT SOAL BERDASARKAN KELAS
 
-1. Ganti file guru.html lama di GitHub dengan guru.html dari ZIP ini.
-2. Jangan hapus file lain pada repositori.
+1. Ganti file guru.html di repositori GitHub dengan guru.html dari paket ini.
+2. Jangan menghapus file lain pada repositori.
 3. Tunggu Cloudflare Pages selesai deploy, lalu refresh halaman guru.
-4. Menu Integrasi Google Form sudah tidak ditampilkan. Menu Generator Soal AI Gemini tersedia di navigasi guru.
-5. Pilih ujian, isi topik dan materi, tentukan jumlah serta jenis soal, lalu tekan Buat Soal. Periksa hasil dan tekan Simpan ke Bank Soal.
-6. Bank Soal dan fitur CBT lain tetap dipertahankan. URL dan key Supabase disimpan pada localStorage perangkat setelah login.
+4. Pada menu Perangkat Soal Otomatis, sekarang cukup pilih Kelas 7, Kelas 8, atau Kelas 9. Tidak ada lagi pilihan ujian pada menu ini.
+5. Sistem mengambil seluruh soal dari semua ujian yang terdaftar pada kelas yang dipilih, lalu membuat kisi-kisi dan kartu soal.
+6. Mata pelajaran dapat diisi opsional. Jika seluruh ujian kelas memiliki mata pelajaran yang sama, kolom dapat terisi otomatis.
+7. Tombol Cetak dapat digunakan untuk mencetak atau menyimpan PDF; Unduh Word menghasilkan dokumen .doc yang dapat diedit.
+8. Fitur ini hanya membaca tabel exams dan questions serta kunci melalui RPC cbt_teacher_answer_key. Tidak ada operasi insert, update, atau delete ke Supabase saat membuat dokumen.
+9. Fitur CBT, jenis soal PG/PGK/Benar-Salah, dan data Supabase yang sudah ada tidak dihapus atau diubah.
+10. Indikator dan level kognitif adalah draf otomatis sehingga perlu ditinjau guru sebelum dokumen resmi digunakan.
 
-CATATAN PENTING: Generator menggunakan Supabase Edge Function /functions/v1/import-questions-ai yang sudah dipakai fitur impor Word. Agar benar-benar menggunakan Gemini, backend Edge Function tersebut harus sudah dikonfigurasi dengan Gemini dan mengembalikan JSON questions berisi question, options, type, dan keys. ZIP ini tidak mengubah backend Supabase.
+TAMBAHAN FITUR BANK SOAL MANDIRI DAN DOKUMEN
+1. Jalankan file TAMBAHAN_BANK_SOAL_MANDIRI_DAN_DOKUMEN.sql di Supabase SQL Editor satu kali.
+2. SQL ini hanya menambahkan tabel question_bank_items dan question_documents beserta kebijakan akses RLS. Tabel/data ujian CBT lama tidak diubah atau dihapus.
+3. Pada Generator Soal AI Gemini, pilih Kelas 7/8/9, isi mata pelajaran/topik dan materi, lalu buat dan simpan soal. Soal tersimpan ke Bank Soal Mandiri, terpisah dari ujian CBT.
+4. Pada menu Kisi-Kisi & Kartu Soal, pilih kelas lalu buat dokumen. Tekan Simpan Kisi-Kisi & Kartu Soal agar dokumen tersimpan. Dokumen yang sudah tersimpan dapat dicetak sebagai PDF atau diunduh sebagai Word.
+5. Pastikan akun guru yang login memiliki hak akses sesuai kebijakan RLS; setiap guru hanya melihat dokumen dan soal mandiri miliknya sendiri.

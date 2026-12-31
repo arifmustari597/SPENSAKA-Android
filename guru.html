@@ -759,6 +759,7 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 <button type="button" data-tab="dashboard" class="active">⌂ &nbsp; Dashboard</button>
 <button type="button" data-tab="students">♙ &nbsp; Manajemen Siswa</button>
 <button type="button" data-tab="questions">▤ &nbsp; Bank Soal</button>
+<button type="button" data-tab="devices">📋 &nbsp; Kisi-Kisi &amp; Kartu Soal</button>
 <button type="button" data-tab="exams">▣ &nbsp; Manajemen Ujian</button>
 <button type="button" data-tab="monitoring">◉ &nbsp; Pengawasan Ujian</button>
 <button type="button" data-tab="results">▥ &nbsp; Hasil dan Laporan</button>
@@ -808,6 +809,7 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 </section>
 <section id="tab-questions" class="hidden">
 <div class="card"><h2>Bank Soal per Jenjang</h2><p class="muted">Bank soal dikelola dalam satu menu. Pilih Kelas 7, 8, atau 9 untuk menampilkan ujian dan soal sesuai jenjang.</p><label>Filter jenjang</label><select id="questionGradeFilter"><option value="">Semua jenjang</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select><label>Pilih ujian</label><select id="questionExamSelect"><option value="">-- Pilih ujian --</option></select><div id="questionList" class="muted">Pilih ujian terlebih dahulu.</div></div>
+<div class="card" id="standaloneBankCard"><h2>Bank Soal Mandiri (berdasarkan kelas)</h2><p class="muted">Soal dari Generator AI tersimpan terpisah dari ujian CBT dan dapat digunakan untuk membuat kisi-kisi serta kartu soal.</p><label>Filter kelas</label><select id="standaloneBankGrade"><option value="">Semua kelas</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select><div id="standaloneBankList" class="muted">Memuat Bank Soal Mandiri...</div></div>
 <div class="card" id="aiWordImportCard">
  <h2>✨ Impor Word dengan AI (Disarankan)</h2>
  <p class="muted">Unggah dokumen Word (.docx). AI membaca soal, pilihan, dan kunci jawaban tanpa membuat pembahasan. Benar/Salah disusun sebagai tabel berisi tepat 3 pernyataan. Periksa pratinjau sebelum menyimpan ke bank soal. Setelah tersimpan, soal tersedia di Bank Soal CBT.</p>
@@ -872,15 +874,29 @@ header,.app-header,.brand-header{padding-top:max(24px,env(safe-area-inset-top))!
 <div class="card" id="geminiGeneratorCard">
 <h2>✨ Generator Soal AI Gemini</h2>
 <p class="muted">Tulis materi atau topik. AI akan menyusun soal dan kunci jawaban untuk diperiksa sebelum disimpan ke Bank Soal. Pastikan layanan AI pada Supabase sudah aktif.</p>
-<label>Pilih ujian tujuan</label><select id="geminiExam"><option value="">-- Pilih ujian --</option></select>
+<label>Kelas untuk soal</label><select id="geminiGrade"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select>
 <label>Mata pelajaran / topik</label><input id="geminiTopic" placeholder="Contoh: Matematika – Persamaan Linear Satu Variabel">
 <label>Materi atau instruksi soal</label><textarea id="geminiPrompt" rows="6" placeholder="Tuliskan materi, kompetensi, tingkat kesulitan, dan cakupan soal yang ingin dibuat."></textarea>
 <div class="grid"><div><label>Jumlah soal</label><select id="geminiCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div><div><label>Jenis soal</label><select id="geminiType"><option value="single">Pilihan ganda (A–D)</option><option value="multiple">Pilihan ganda kompleks</option><option value="true_false_table">Benar / Salah (3 pernyataan)</option></select></div></div>
 <button type="button" id="geminiGenerate">✨ Buat Soal dengan AI Gemini</button>
-<div id="geminiStatus" class="status">Pilih ujian dan isi materi sebelum membuat soal.</div>
+<div id="geminiStatus" class="status">Pilih kelas dan isi materi sebelum membuat soal.</div>
 <div id="geminiPreview" class="hidden"></div>
 <button type="button" id="geminiSave" class="hidden">Simpan soal dan kunci ke Bank Soal</button>
 </div></section>
+<section id="tab-devices" class="hidden">
+<div class="card">
+ <h2>📋 Perangkat Soal Otomatis</h2>
+ <p class="muted">Ambil soal langsung dari Bank Soal untuk menyusun kisi-kisi dan kartu soal. Data hanya dibaca; pembuatan dokumen tidak mengubah tabel atau data Supabase.</p>
+ <div class="grid"><div><label>Pilih kelas</label><select id="deviceGrade"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div><div><label>Mata pelajaran (opsional)</label><input id="deviceSubject" placeholder="Contoh: Matematika"></div></div>
+ <div class="grid"><div><label>Nama guru penyusun</label><input id="deviceTeacher" placeholder="Nama guru"></div><div><label>Tahun pelajaran</label><input id="deviceYear" placeholder="Contoh: 2026/2027"></div></div>
+ <label>Materi / lingkup materi (opsional)</label><input id="deviceMaterial" placeholder="Contoh: Persamaan Linear Satu Variabel">
+ <label>Tujuan pembelajaran / kompetensi (opsional)</label><textarea id="deviceObjective" rows="2" placeholder="Isi tujuan pembelajaran bila diperlukan"></textarea>
+ <button type="button" id="deviceGenerate">Buat Kisi-Kisi &amp; Kartu Soal dari Bank Soal</button>
+ <div id="deviceStatus" class="status">Pilih kelas untuk mengambil seluruh soal yang tersimpan pada ujian-ujian di kelas tersebut.</div>
+ <div id="devicePreview" class="hidden"></div>
+ <div class="actions"><button type="button" id="deviceSave" class="secondary hidden">💾 Simpan Kisi-Kisi &amp; Kartu Soal</button><button type="button" id="devicePrint" class="hidden">🖨️ Cetak / Simpan PDF</button><button type="button" id="deviceWord" class="secondary hidden">⬇️ Unduh Word</button></div><hr><h3>Dokumen Tersimpan</h3><div id="deviceSavedList" class="muted">Dokumen tersimpan akan tampil di sini.</div>
+</div>
+</section>
 <section id="tab-googleforms" class="hidden" aria-hidden="true" style="display:none!important">
 <div class="card"><h2>Impor Otomatis Google Form</h2>
 <p class="muted">Pilih ujian, tempel URL Google Form, lalu tekan Impor Soal Otomatis. Pengaturan Apps Script hanya dilakukan satu kali. Form harus milik Bapak/akun yang memberi izin, berstatus Kuis, dan memiliki kunci jawaban.</p>
@@ -928,7 +944,7 @@ async function renderExecutiveDashboard(){
  if($('dashQuestionCount'))$('dashQuestionCount').textContent='—';
 
 }
-function showTab(name){const target=$('tab-'+name);if(!target){console.warn('Menu tidak ditemukan:',name);say('Menu '+name+' belum tersedia.');return;}document.querySelectorAll('[id^="tab-"]').forEach(x=>x.classList.add('hidden'));target.classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='dashboard')renderExecutiveDashboard();if(name==='students')loadStudents();if(name==='accounts')loadStudentAccounts();if(name==='results')loadResults();if(name==='monitoring'){loadMonitoring();startPresenceMonitoring();loadSpensakaCameraMonitor();if(spensakaCameraMonitorTimer)clearInterval(spensakaCameraMonitorTimer);spensakaCameraMonitorTimer=setInterval(loadSpensakaCameraMonitor,20000);}if(name==='questions'){fillQuestionExamSelect();}if(name==='aigenerator'){fillGeminiExamSelect();}}
+function showTab(name){const target=$('tab-'+name);if(!target){console.warn('Menu tidak ditemukan:',name);say('Menu '+name+' belum tersedia.');return;}document.querySelectorAll('[id^="tab-"]').forEach(x=>x.classList.add('hidden'));target.classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='dashboard')renderExecutiveDashboard();if(name==='students')loadStudents();if(name==='accounts')loadStudentAccounts();if(name==='results')loadResults();if(name==='monitoring'){loadMonitoring();startPresenceMonitoring();loadSpensakaCameraMonitor();if(spensakaCameraMonitorTimer)clearInterval(spensakaCameraMonitorTimer);spensakaCameraMonitorTimer=setInterval(loadSpensakaCameraMonitor,20000);}if(name==='questions'){fillQuestionExamSelect();loadStandaloneBank();}if(name==='aigenerator'){fillGeminiExamSelect();}if(name==='devices'){loadSavedDeviceDocuments();}}
 document.querySelectorAll('.nav button[data-tab]').forEach(b=>{b.type='button';b.addEventListener('click',ev=>{ev.preventDefault();showTab(b.dataset.tab);});});
 // PIN lokal perangkat sebagai lapisan tambahan setelah akun guru terverifikasi.
 const teacherPinKey=id=>'cbt_teacher_pin_v1_'+id;
@@ -1465,27 +1481,144 @@ $('aiSaveQuestions').onclick=async()=>{
 
 // ===== Generator soal AI Gemini: menggunakan endpoint AI CBT yang sama dengan impor Word =====
 let geminiGeneratedQuestions=[];
-function fillGeminiExamSelect(){const sel=$('geminiExam');if(!sel)return;sel.innerHTML='<option value="">-- Pilih ujian --</option>';(exams||[]).forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=e.title;sel.appendChild(o)});if(selectedQuestionExam)sel.value=selectedQuestionExam;}
+function fillGeminiExamSelect(){}
+async function loadStandaloneBank(){
+ const host=$('standaloneBankList');if(!host||!sb)return;
+ const grade=$('standaloneBankGrade')?.value||'';
+ host.textContent='Memuat soal...';
+ let query=sb.from('question_bank_items').select('id,grade_level,subject,topic,question_text,options,question_type,points,correct_options,explanation,created_at').order('created_at',{ascending:false}).limit(500);
+ if(grade)query=query.eq('grade_level',Number(grade));
+ const {data,error}=await query;
+ if(error){host.textContent='Bank Soal Mandiri belum dapat dimuat: '+error.message+'. Pastikan SQL tambahan sudah dijalankan di Supabase.';return}
+ if(!data?.length){host.textContent='Belum ada soal tersimpan pada filter kelas ini.';return}
+ host.innerHTML='';
+ data.forEach((q,i)=>{
+  const el=document.createElement('div');el.className='item';
+  const h=document.createElement('h3');h.textContent=(i+1)+'. '+q.question_text;el.appendChild(h);
+  const meta=document.createElement('p');meta.className='muted';meta.textContent='Kelas '+q.grade_level+' • '+(q.subject||'Tanpa mapel')+' • '+(q.topic||'Tanpa topik')+' • '+deviceType(q.question_type)+' • Kunci: '+(q.correct_options||[]).map(k=>q.question_type==='true_false_table'?(['Benar','Salah'][Number(k)]):String.fromCharCode(65+Number(k))).join(', ');el.appendChild(meta);
+  const opts=document.createElement('p');opts.textContent=(q.options||[]).map((v,j)=>String.fromCharCode(65+j)+'. '+v).join(' | ');el.appendChild(opts);
+  if(q.explanation){const ex=document.createElement('p');ex.className='muted';ex.textContent='Pembahasan: '+q.explanation;el.appendChild(ex)}
+  host.appendChild(el);
+ });
+}
+$('standaloneBankGrade')?.addEventListener('change',loadStandaloneBank);
 $('geminiGenerate').onclick=async()=>{
- const examId=$('geminiExam').value,topic=$('geminiTopic').value.trim(),prompt=$('geminiPrompt').value.trim(),count=Number($('geminiCount').value),type=$('geminiType').value;
- if(!examId){$('geminiStatus').textContent='Pilih ujian tujuan terlebih dahulu.';return}
+ const grade=Number($('geminiGrade').value),topic=$('geminiTopic').value.trim(),prompt=$('geminiPrompt').value.trim(),count=Number($('geminiCount').value),type=$('geminiType').value;
+ if(![7,8,9].includes(grade)){$('geminiStatus').textContent='Pilih kelas 7, 8, atau 9.';return}
  if(!topic||!prompt){$('geminiStatus').textContent='Isi mata pelajaran/topik dan materi atau instruksi soal.';return}
  if(!sb){$('geminiStatus').textContent='Sesi Supabase belum aktif. Login guru terlebih dahulu.';return}
  const btn=$('geminiGenerate');btn.disabled=true;$('geminiSave').classList.add('hidden');$('geminiPreview').classList.add('hidden');geminiGeneratedQuestions=[];
  try{
   const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)throw new Error('Sesi guru berakhir. Silakan login kembali.');
-  const source='BUAT TEPAT '+count+' SOAL untuk '+topic+'. JENIS: '+({single:'Pilihan ganda dengan tepat 4 opsi A-D dan tepat 1 kunci.',multiple:'Pilihan ganda kompleks dengan tepat 4 opsi A-D dan minimal 2 kunci benar.',true_false_table:'Benar/Salah tabel dengan tepat 3 pernyataan dan kunci untuk setiap pernyataan.'})[type]+'\nMATERI DAN INSTRUKSI:\n'+prompt+'\nKETENTUAN: gunakan bahasa Indonesia yang jelas, sesuai tingkat SMP, soal orisinal, opsi tidak ambigu, kunci harus benar. Kembalikan data soal terstruktur sesuai format layanan AI CBT.';
-  $('geminiStatus').textContent='AI sedang menyusun soal. Mohon tunggu...';
+  const source='BUAT TEPAT '+count+' SOAL untuk kelas '+grade+' SMP pada topik '+topic+'. JENIS: '+({single:'Pilihan ganda dengan tepat 4 opsi A-D dan tepat 1 kunci.',multiple:'Pilihan ganda kompleks dengan tepat 4 opsi A-D dan minimal 2 kunci benar.',true_false_table:'Benar/Salah tabel dengan tepat 3 pernyataan dan kunci untuk setiap pernyataan.'})[type]+'\nMATERI DAN INSTRUKSI:\n'+prompt+'\nKETENTUAN: gunakan bahasa Indonesia yang jelas, sesuai tingkat kelas '+grade+' SMP, soal orisinal, opsi tidak ambigu, kunci harus benar. Sertakan pembahasan singkat jika memungkinkan. Kembalikan data soal terstruktur sesuai format layanan AI CBT.';
+  $('geminiStatus').textContent='AI sedang menyusun soal...';
   const fnUrl=$('url').value.trim().replace(/\/$/,'')||'https://akxdhigkqmfphmtovfdo.supabase.co',anonKey=$('key').value.trim();
   const response=await fetch(fnUrl+'/functions/v1/import-questions-ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':anonKey},body:JSON.stringify({text:source})});
   const result=await response.json().catch(()=>({error:'Respons AI tidak valid'}));if(!response.ok)throw new Error(result.error||('HTTP '+response.status));
-  const rows=Array.isArray(result.questions)?result.questions:[];if(!rows.length)throw new Error('AI tidak menghasilkan soal. Periksa konfigurasi layanan AI Gemini pada Supabase.');
-  geminiGeneratedQuestions=rows.map((q,i)=>{const options=Array.isArray(q.options)?q.options.map(x=>String(x??'').trim()):[],keys=Array.isArray(q.keys)?q.keys.map(Number):[];if(!q.question||options.length!==(type==='true_false_table'?3:4)||!keys.length||keys.some(k=>!Number.isInteger(k)||k<0||k>=options.length))throw new Error('Format soal nomor '+(i+1)+' tidak valid.');if(type==='single'&&keys.length!==1)throw new Error('Soal PG nomor '+(i+1)+' harus memiliki satu kunci.');if(type==='multiple'&&keys.length<2)throw new Error('Soal kompleks nomor '+(i+1)+' harus memiliki minimal dua kunci.');if(type==='true_false_table'&&(options.length!==3||keys.length!==3||keys.some(k=>k!==0&&k!==1)))throw new Error('Soal Benar/Salah harus berisi 3 pernyataan.');return {question:String(q.question),options,type,keys,points:3};});
-  const wrap=document.createElement('div');wrap.className='tablewrap';const table=document.createElement('table');table.innerHTML='<thead><tr><th>No.</th><th>Soal</th><th>Pilihan / Pernyataan</th><th>Kunci</th></tr></thead>';const body=document.createElement('tbody');
-  geminiGeneratedQuestions.forEach((q,i)=>{const tr=document.createElement('tr');[String(i+1),q.question,q.options.map((v,j)=>String.fromCharCode(65+j)+'. '+v).join('\n'),q.keys.map(k=>q.type==='true_false_table'?(['Benar','Salah'][k]):String.fromCharCode(65+k)).join(', ')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});table.appendChild(body);wrap.appendChild(table);$('geminiPreview').replaceChildren(wrap);$('geminiPreview').classList.remove('hidden');$('geminiSave').classList.remove('hidden');$('geminiStatus').textContent='Berhasil membuat '+geminiGeneratedQuestions.length+' soal. Periksa soal dan kunci sebelum disimpan.';
+  const rows=Array.isArray(result.questions)?result.questions:[];
+  if(!rows.length)throw new Error('AI tidak menghasilkan soal. Periksa konfigurasi layanan AI Gemini pada Supabase.');
+  geminiGeneratedQuestions=rows.map((q,i)=>{const options=Array.isArray(q.options)?q.options.map(x=>String(x??'').trim()):[],keys=Array.isArray(q.keys)?q.keys.map(Number):[];if(!q.question||options.length!==(type==='true_false_table'?3:4)||!keys.length||keys.some(k=>!Number.isInteger(k)||k<0||k>=options.length))throw new Error('Format soal nomor '+(i+1)+' tidak valid.');if(type==='single'&&keys.length!==1)throw new Error('Soal PG nomor '+(i+1)+' harus memiliki satu kunci.');if(type==='multiple'&&keys.length<2)throw new Error('Soal kompleks nomor '+(i+1)+' harus memiliki minimal dua kunci.');if(type==='true_false_table'&&(options.length!==3||keys.length!==3||keys.some(k=>k!==0&&k!==1)))throw new Error('Soal Benar/Salah harus berisi 3 pernyataan.');return {question:String(q.question),options,type,keys,points:3,explanation:String(q.explanation||q.discussion||'')};});
+  const wrap=document.createElement('div');wrap.className='tablewrap';const table=document.createElement('table');table.innerHTML='<thead><tr><th>No.</th><th>Soal</th><th>Pilihan / Pernyataan</th><th>Kunci</th><th>Pembahasan</th></tr></thead>';const body=document.createElement('tbody');
+  geminiGeneratedQuestions.forEach((q,i)=>{const tr=document.createElement('tr');[String(i+1),q.question,q.options.map((v,j)=>String.fromCharCode(65+j)+'. '+v).join('\n'),q.keys.map(k=>q.type==='true_false_table'?(['Benar','Salah'][k]):String.fromCharCode(65+k)).join(', '),q.explanation||'-'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});body.appendChild(tr)});table.appendChild(body);wrap.appendChild(table);$('geminiPreview').replaceChildren(wrap);$('geminiPreview').classList.remove('hidden');$('geminiSave').classList.remove('hidden');$('geminiStatus').textContent='Berhasil membuat '+geminiGeneratedQuestions.length+' soal untuk Kelas '+grade+'. Periksa soal dan kunci sebelum disimpan.';
  }catch(e){$('geminiStatus').textContent='Gagal membuat soal: '+e.message;}finally{btn.disabled=false}
 };
-$('geminiSave').onclick=async()=>{const examId=$('geminiExam').value;if(!examId||!geminiGeneratedQuestions.length)return;const btn=$('geminiSave');btn.disabled=true;let saved=0;try{for(const q of geminiGeneratedQuestions){const {data,error}=await sb.from('questions').insert({exam_id:examId,question_text:q.question,options:q.options,points:q.points,question_type:q.type,question_image_url:null,option_image_urls:[]}).select('id').single();if(error)throw error;const {error:keyError}=await sb.from('answer_keys').insert({question_id:data.id,correct_option:q.keys[0],correct_options:q.keys});if(keyError)throw keyError;saved++;}selectedQuestionExam=examId;$('geminiStatus').textContent='Berhasil menyimpan '+saved+' soal beserta kunci ke Bank Soal.';geminiGeneratedQuestions=[];$('geminiSave').classList.add('hidden');await loadQuestions(examId);}catch(e){$('geminiStatus').textContent='Tersimpan '+saved+' soal. Proses berhenti: '+e.message+'. Periksa Bank Soal sebelum mencoba ulang.';}finally{btn.disabled=false}};
+$('geminiSave').onclick=async()=>{
+ const grade=Number($('geminiGrade').value),subject=$('geminiTopic').value.trim(),topic=$('geminiTopic').value.trim();
+ if(![7,8,9].includes(grade)||!geminiGeneratedQuestions.length)return;
+ const btn=$('geminiSave');btn.disabled=true;
+ try{
+  const rows=geminiGeneratedQuestions.map(q=>({created_by:teacher.id,grade_level:grade,subject,topic,question_text:q.question,options:q.options,question_type:q.type,points:q.points,correct_options:q.keys,explanation:q.explanation||''}));
+  const {error}=await sb.from('question_bank_items').insert(rows);if(error)throw error;
+  $('geminiStatus').textContent='Berhasil menyimpan '+rows.length+' soal Kelas '+grade+' beserta kunci dan pembahasan ke Bank Soal Mandiri.';
+  geminiGeneratedQuestions=[];$('geminiSave').classList.add('hidden');await loadStandaloneBank();
+ }catch(e){$('geminiStatus').textContent='Soal belum tersimpan: '+e.message+'. Pastikan SQL tambahan Bank Soal Mandiri sudah dijalankan di Supabase.';}finally{btn.disabled=false}
+};
+
+// ===== Perangkat soal: kisi-kisi dan kartu soal dari Bank Soal (read-only) =====
+let deviceReportHtml='';
+function syncDeviceExamMeta(){}
+$('deviceGrade').onchange=()=>{$('devicePreview').classList.add('hidden');$('devicePrint').classList.add('hidden');$('deviceWord').classList.add('hidden');$('deviceStatus').textContent='Kelas dipilih. Tekan tombol untuk mengambil soal dari Bank Soal.'};
+function devicePlain(v){const d=document.createElement('div');d.innerHTML=String(v??'');return (d.textContent||d.innerText||'').replace(/\s+/g,' ').trim();}
+function deviceType(t){return ({single:'Pilihan Ganda (PG)',multiple:'Pilihan Ganda Kompleks (PGK)',true_false:'Benar/Salah',true_false_table:'Benar/Salah'})[t]||t||'PG'}
+function deviceKey(q,k){if(!k)return 'Belum tersedia';const vals=Array.isArray(k.correct_options)&&k.correct_options.length?k.correct_options:(k.correct_option!==undefined?[k.correct_option]:[]);if(q.question_type==='true_false'||q.question_type==='true_false_table')return vals.map((v,i)=>'Pernyataan '+(i+1)+': '+(Number(v)===0?'Benar':'Salah')).join('; ');return vals.map(v=>String.fromCharCode(65+Number(v))).join(', ')||'Belum tersedia'}
+function deviceLevel(text){const t=String(text||'').toLowerCase();if(/evaluasi|nilai|kritik|justifikasi|simpulkan paling tepat|menilai/.test(t))return 'C5 (Mengevaluasi)';if(/rancang|buatlah|susunlah|kembangkan|ciptakan/.test(t))return 'C6 (Mencipta)';if(/analisis|bandingkan|hubungkan|mengapa|sebab|akibat|uraikan hubungan/.test(t))return 'C4 (Menganalisis)';if(/terapkan|hitunglah|gunakan|tentukan hasil|selesaikan|bagaimana cara/.test(t))return 'C3 (Menerapkan)';if(/jelaskan|mengapa|makna|deskripsikan|uraikan/.test(t))return 'C2 (Memahami)';if(/siapa|kapan|dimana|di mana|apa yang dimaksud|sebutkan|identifikasi/.test(t))return 'C1 (Mengingat)';return 'C3 (Menerapkan) — perkiraan';}
+function deviceIndicator(q){const t=devicePlain(q.question_text).replace(/^stimulus\s*:?/i,'');return 'Peserta didik mampu menjawab pertanyaan terkait: '+(t.length>145?t.slice(0,142)+'…':t||'materi sesuai soal')+'.';}
+function deviceDocStyles(){return '<style>body{font-family:Arial,sans-serif;color:#172033;font-size:11pt;line-height:1.45}h1,h2,h3{color:#123b78}h1{text-align:center;font-size:18pt}h2{font-size:15pt;margin-top:22px}.meta{width:100%;border-collapse:collapse;margin:12px 0 18px}.meta td{border:1px solid #777;padding:6px}.gridtable{width:100%;border-collapse:collapse;margin:10px 0 22px}.gridtable th,.gridtable td{border:1px solid #555;padding:7px;vertical-align:top}.gridtable th{background:#e8f1fc;text-align:center}.question-card{border:1px solid #555;padding:12px;margin:12px 0;page-break-inside:avoid}.question-card h3{font-size:12pt;margin:0 0 8px}.small{font-size:9pt;color:#444}.pagebreak{page-break-before:always}@media print{body{margin:15mm}.no-print{display:none}}</style>';}
+function deviceBuildDocument(rows,exam){const subject=$('deviceSubject').value.trim()||exam?.subject||'—',grade=$('deviceGrade').value,teacher=$('deviceTeacher').value.trim()||'—',year=$('deviceYear').value.trim()||'—',material=$('deviceMaterial').value.trim()||'Sesuai butir soal',objective=$('deviceObjective').value.trim()||'—';
+ const meta='<table class="meta"><tr><td><b>Satuan Pendidikan</b></td><td>SMP SPENSAKA</td><td><b>Mata Pelajaran</b></td><td>'+esc(subject)+'</td></tr><tr><td><b>Kelas</b></td><td>'+esc(grade)+'</td><td><b>Tahun Pelajaran</b></td><td>'+esc(year)+'</td></tr><tr><td><b>Ujian</b></td><td colspan="3">'+esc(exam?.title||'—')+'</td></tr><tr><td><b>Penyusun</b></td><td colspan="3">'+esc(teacher)+'</td></tr></table>';
+ const rowsHtml=rows.map((r,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+esc(material)+'</td><td>'+esc(objective)+'</td><td>'+esc(r.indicator)+'</td><td style="text-align:center">'+esc(r.level)+'</td><td style="text-align:center">'+esc(r.type)+'</td><td style="text-align:center">'+(i+1)+'</td></tr>').join('');
+ const cards=rows.map((r,i)=>'<div class="question-card"><h3>KARTU SOAL '+(i+1)+'</h3><p><b>Mata Pelajaran:</b> '+esc(subject)+' &nbsp; <b>Kelas:</b> '+esc(grade)+' &nbsp; <b>Bentuk:</b> '+esc(r.type)+'</p><p><b>Materi:</b> '+esc(material)+'</p><p><b>Tujuan Pembelajaran:</b> '+esc(objective)+'</p><p><b>Indikator Soal:</b> '+esc(r.indicator)+'</p><p><b>Level Kognitif:</b> '+esc(r.level)+'</p><p><b>Soal:</b> '+esc(r.question)+'</p>'+(r.options.length?'<ol type="A">'+r.options.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+'<p><b>Kunci Jawaban:</b> '+esc(r.key)+'</p><p><b>Pembahasan:</b> '+(r.explanation?esc(r.explanation):'Belum tersedia pada data Bank Soal.')+'</p></div>').join('');
+ return '<!doctype html><html><head><meta charset="utf-8"><title>Perangkat Soal - '+esc(exam?.title||'CBT')+'</title>'+deviceDocStyles()+'</head><body><h1>KISI-KISI SOAL</h1>'+meta+'<table class="gridtable"><thead><tr><th>No.</th><th>Materi</th><th>Tujuan Pembelajaran</th><th>Indikator Soal</th><th>Level Kognitif</th><th>Bentuk Soal</th><th>No. Soal</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><div class="pagebreak"></div><h1>KARTU SOAL</h1>'+meta+cards+'</body></html>';
+}
+async function loadSavedDeviceDocuments(){
+ const host=$('deviceSavedList');if(!host||!sb)return;
+ host.textContent='Memuat dokumen tersimpan...';
+ const {data,error}=await sb.from('question_documents').select('id,title,grade_level,subject,document_html,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){host.textContent='Belum dapat memuat dokumen: '+error.message+'. Jalankan SQL tambahan terlebih dahulu.';return}
+ if(!data?.length){host.textContent='Belum ada kisi-kisi atau kartu soal yang disimpan.';return}
+ host.innerHTML='';
+ data.forEach((doc,i)=>{
+  const row=document.createElement('div');row.className='item';
+  const h=document.createElement('h3');h.textContent=doc.title||('Perangkat Soal Kelas '+doc.grade_level);row.appendChild(h);
+  const meta=document.createElement('p');meta.className='muted';meta.textContent='Kelas '+doc.grade_level+' • '+(doc.subject||'Semua mapel')+' • '+new Date(doc.created_at).toLocaleString('id-ID');row.appendChild(meta);
+  const actions=document.createElement('div');actions.className='actions';
+  const print=document.createElement('button');print.type='button';print.className='secondary';print.textContent='Cetak / PDF';print.onclick=()=>{const w=window.open('','_blank');if(!w){$('deviceStatus').textContent='Izinkan pop-up untuk membuka dokumen.';return}w.document.open();w.document.write(doc.document_html);w.document.close();w.onload=()=>w.print()};
+  const word=document.createElement('button');word.type='button';word.className='secondary';word.textContent='Unduh Word';word.onclick=()=>{const blob=new Blob(['\ufeff'+doc.document_html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Perangkat-Soal-Kelas-'+doc.grade_level+'-'+(i+1)+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)};
+  actions.append(print,word);row.appendChild(actions);host.appendChild(row);
+ });
+}
+$('deviceGenerate').onclick=async()=>{
+ const grade=String($('deviceGrade').value||''),btn=$('deviceGenerate');
+ btn.disabled=true;$('deviceStatus').textContent='Mengambil soal kelas '+grade+' dari Bank Soal...';
+ try{
+  const {data:bank,error:bankError}=await sb.from('question_bank_items').select('id,grade_level,subject,topic,question_text,options,question_type,points,correct_options,explanation').eq('grade_level',Number(grade)).order('created_at',{ascending:true});
+  if(bankError)throw new Error('Bank Soal Mandiri: '+bankError.message);
+  const examsForGrade=examCache.filter(e=>String(e.grade_level)===grade),examIds=examsForGrade.map(e=>e.id);
+  let legacy=[];
+  if(examIds.length){
+   const {data,error}=await sb.from('questions').select('id,exam_id,question_text,options,question_type,points').in('exam_id',examIds);
+   if(error)throw error;legacy=data||[];
+  }
+  if(!bank?.length&&!legacy.length)throw new Error('Belum ada soal tersimpan untuk Kelas '+grade+'.');
+  const rows=[];
+  for(const q of (bank||[])){
+   rows.push({question:devicePlain(q.question_text),options:(q.options||[]).map(devicePlain),type:deviceType(q.question_type),level:deviceLevel(q.question_text),indicator:deviceIndicator(q),key:(q.correct_options||[]).map(v=>q.question_type==='true_false_table'||q.question_type==='true_false'?('Pernyataan '+(q.correct_options.indexOf(v)+1)+': '+(Number(v)===0?'Benar':'Salah')):String.fromCharCode(65+Number(v))).join(', ')||'Belum tersedia',explanation:q.explanation||''});
+  }
+  for(const q of legacy){
+   let key=null;try{const r=await sb.rpc('cbt_teacher_answer_key',{p_question_id:q.id});if(!r.error)key=r.data;}catch(_){}
+   rows.push({question:devicePlain(q.question_text),options:(q.options||[]).map(devicePlain),type:deviceType(q.question_type),level:deviceLevel(q.question_text),indicator:deviceIndicator(q),key:deviceKey(q,key),explanation:''});
+  }
+  const subjects=[...new Set([...(bank||[]).map(q=>q.subject),...examsForGrade.map(e=>e.subject)].filter(Boolean))];
+  const chosenSubject=$('deviceSubject').value.trim();
+  const finalRows=chosenSubject?[
+   ...(bank||[]).filter(q=>String(q.subject||'').trim()===chosenSubject).map(q=>({question:devicePlain(q.question_text),options:(q.options||[]).map(devicePlain),type:deviceType(q.question_type),level:deviceLevel(q.question_text),indicator:deviceIndicator(q),key:(q.correct_options||[]).map((v,j)=>q.question_type==='true_false_table'||q.question_type==='true_false'?('Pernyataan '+(j+1)+': '+(Number(v)===0?'Benar':'Salah')):String.fromCharCode(65+Number(v))).join(', ')||'Belum tersedia',explanation:q.explanation||''})),
+   ...legacy.map(q=>({question:devicePlain(q.question_text),options:(q.options||[]).map(devicePlain),type:deviceType(q.question_type),level:deviceLevel(q.question_text),indicator:deviceIndicator(q),key:'Kunci tersedia di data ujian CBT',explanation:''}))
+  ]:rows;
+  if(!finalRows.length)throw new Error('Tidak ada soal untuk mata pelajaran '+chosenSubject+'.');
+  if(!$('deviceSubject').value.trim()&&subjects.length===1)$('deviceSubject').value=subjects[0];
+  const exam={title:'Bank Soal Mandiri dan CBT Kelas '+grade,subject:$('deviceSubject').value.trim()||subjects.join(', ')};
+  deviceReportHtml=deviceBuildDocument(finalRows,exam);
+  const preview=$('devicePreview');preview.replaceChildren();
+  const summary=document.createElement('div');summary.className='status';summary.textContent='Berhasil menyiapkan '+finalRows.length+' soal untuk Kelas '+grade+'. Dokumen dapat disimpan terpisah, dicetak, atau diunduh. Kisi-kisi/level kognitif otomatis adalah draf yang perlu diperiksa guru.';preview.appendChild(summary);
+  const frame=document.createElement('iframe');frame.style.cssText='width:100%;height:520px;border:1px solid #cbd8e9;border-radius:12px;background:white';frame.title='Pratinjau kisi-kisi dan kartu soal';preview.appendChild(frame);
+  const blob=new Blob([deviceReportHtml],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob);frame.src=url;preview.classList.remove('hidden');
+  $('deviceSave').classList.remove('hidden');$('devicePrint').classList.remove('hidden');$('deviceWord').classList.remove('hidden');
+  $('deviceStatus').textContent='Selesai. Perangkat soal belum disimpan; tekan Simpan Kisi-Kisi & Kartu Soal agar tersimpan di daftar dokumen.';
+ }catch(e){$('deviceStatus').textContent='Gagal membuat perangkat soal: '+e.message;}finally{btn.disabled=false}
+};
+$('deviceSave').onclick=async()=>{
+ if(!deviceReportHtml)return;
+ const grade=Number($('deviceGrade').value),subject=$('deviceSubject').value.trim(),title='Kisi-Kisi & Kartu Soal Kelas '+grade+(subject?' — '+subject:'');
+ const btn=$('deviceSave');btn.disabled=true;
+ try{
+  const {error}=await sb.from('question_documents').insert({created_by:teacher.id,document_type:'kisi_kisi_kartu_soal',title,grade_level:grade,subject,document_html:deviceReportHtml});
+  if(error)throw error;
+  $('deviceStatus').textContent='Kisi-kisi dan kartu soal berhasil disimpan terpisah dari ujian CBT.';
+  await loadSavedDeviceDocuments();
+ }catch(e){$('deviceStatus').textContent='Dokumen belum tersimpan: '+e.message+'. Pastikan SQL tambahan Dokumen Perangkat Soal sudah dijalankan di Supabase.';}finally{btn.disabled=false}
+};
+$('devicePrint').onclick=()=>{if(!deviceReportHtml)return;const w=window.open('','_blank');if(!w){$('deviceStatus').textContent='Izinkan pop-up untuk membuka halaman cetak.';return}w.document.open();w.document.write(deviceReportHtml);w.document.close();w.onload=()=>w.print()};
+$('deviceWord').onclick=()=>{if(!deviceReportHtml)return;const blob=new Blob(['\ufeff'+deviceReportHtml],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Kisi-Kisi-dan-Kartu-Soal-SPENSAKA.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)};
 
 async function deleteQuestion(q){if(!confirm('Hapus soal ini?'))return;const {error}=await sb.from('questions').delete().eq('id',q.id);if(error){say('Soal tidak dapat dihapus: '+error.message);return}say('Soal dihapus.');await loadQuestions(selectedQuestionExam)}
 
