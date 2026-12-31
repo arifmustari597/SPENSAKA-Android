@@ -234,6 +234,13 @@ body:has(#studentArea:not(.hidden))>main>.note,body:has(#studentArea:not(.hidden
 }
 </style>
 
+
+<style id="spensaka-password-toggle">
+.password-field{position:relative;width:100%;display:flex;align-items:center}
+.password-field input{width:100%;padding-right:54px}
+.password-field .password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:44px;height:40px;min-height:40px;margin:0;padding:0;border:0;border-radius:9px;background:#eaf2ff;color:#17417e;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.password-field .password-toggle:active{background:#d5e7ff}
+</style>
 </head>
 <body>
 <header>
@@ -253,7 +260,7 @@ body:has(#studentArea:not(.hidden))>main>.note,body:has(#studentArea:not(.hidden
 <input id="projectUrl" type="hidden" value="https://akxdhigkqmfphmtovfdo.supabase.co">
 <input id="publishableKey" type="hidden" value="sb_publishable_Qx4WJBzfG_xvWbhx0pjBfw_-NcolF_m">
 <label>Email akun siswa</label><input id="email" type="email" placeholder="Email yang diberikan sekolah" autocomplete="username">
-<label>Kata sandi</label><input id="password" type="password" placeholder="Kata sandi siswa" autocomplete="current-password">
+<label>Kata sandi</label><div class="password-field"><input id="password" type="password" placeholder="Kata sandi siswa" autocomplete="current-password"><button class="password-toggle" type="button" data-password-target="password" aria-label="Lihat password" aria-pressed="false">👁</button></div>
 <button id="loginBtn">LOGIN SISWA</button>
 <button id="showRegisterBtn" class="secondary" type="button">Daftar Akun Siswa</button>
 <section id="registerPanel" class="hidden" style="border-top:1px solid #e2e8f0;margin-top:18px;padding-top:16px">
@@ -263,8 +270,8 @@ body:has(#studentArea:not(.hidden))>main>.note,body:has(#studentArea:not(.hidden
  <label>NIS</label><input id="regNis" type="text" placeholder="Nomor Induk Siswa" inputmode="numeric">
  <label>Kelas</label><input id="regClass" type="text" placeholder="Contoh: 7A, 8B, atau 9C">
  <label>Email</label><input id="regEmail" type="email" placeholder="Alamat email aktif" autocomplete="email">
- <label>Password</label><input id="regPassword" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password">
- <label>Konfirmasi password</label><input id="regConfirm" type="password" placeholder="Ulangi password" autocomplete="new-password">
+ <label>Password</label><div class="password-field"><input id="regPassword" type="password" placeholder="Minimal 6 karakter" autocomplete="new-password"><button class="password-toggle" type="button" data-password-target="regPassword" aria-label="Lihat password" aria-pressed="false">👁</button></div>
+ <label>Konfirmasi password</label><div class="password-field"><input id="regConfirm" type="password" placeholder="Ulangi password" autocomplete="new-password"><button class="password-toggle" type="button" data-password-target="regConfirm" aria-label="Lihat password" aria-pressed="false">👁</button></div>
  <button id="registerBtn" type="button">Daftar Sekarang</button>
  <button id="hideRegisterBtn" class="secondary" type="button">Batal</button>
  <div id="registerStatus" class="status" style="margin-top:13px">Lengkapi semua data pendaftaran.</div>
@@ -863,4 +870,18 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 
+
+<script id="spensaka-password-toggle-script">
+document.addEventListener('click',function(event){
+ const button=event.target.closest('.password-toggle');
+ if(!button)return;
+ const input=document.getElementById(button.getAttribute('data-password-target'));
+ if(!input)return;
+ const showing=input.type==='password';
+ input.type=showing?'text':'password';
+ button.textContent=showing?'🙈':'👁';
+ button.setAttribute('aria-label',showing?'Sembunyikan password':'Lihat password');
+ button.setAttribute('aria-pressed',showing?'true':'false');
+});
+</script>
 </body></html>
