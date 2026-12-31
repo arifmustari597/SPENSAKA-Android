@@ -1,5 +1,10 @@
-PERBAIKAN MENU BANK SOAL SPENSAKA
-1. Ganti file guru.html di GitHub dengan guru.html dari ZIP ini.
-2. Tunggu Cloudflare Pages selesai deploy.
-3. Buka kembali dashboard guru, lalu refresh keras / hapus cache jika perlu.
-4. Klik menu Bank Soal. Tombol navigasi sekarang bertipe button agar tidak memicu submit form, dan handler klik dibuat lebih aman.
+PERBAIKAN CBT SPENSAKA – GENERATOR SOAL AI GEMINI
+
+1. Ganti file guru.html lama di GitHub dengan guru.html dari ZIP ini.
+2. Jangan hapus file lain pada repositori.
+3. Tunggu Cloudflare Pages selesai deploy, lalu refresh halaman guru.
+4. Menu Integrasi Google Form sudah tidak ditampilkan. Menu Generator Soal AI Gemini tersedia di navigasi guru.
+5. Pilih ujian, isi topik dan materi, tentukan jumlah serta jenis soal, lalu tekan Buat Soal. Periksa hasil dan tekan Simpan ke Bank Soal.
+6. Bank Soal dan fitur CBT lain tetap dipertahankan. URL dan key Supabase disimpan pada localStorage perangkat setelah login.
+
+CATATAN PENTING: Generator menggunakan Supabase Edge Function /functions/v1/import-questions-ai yang sudah dipakai fitur impor Word. Agar benar-benar menggunakan Gemini, backend Edge Function tersebut harus sudah dikonfigurasi dengan Gemini dan mengembalikan JSON questions berisi question, options, type, dan keys. ZIP ini tidak mengubah backend Supabase.
