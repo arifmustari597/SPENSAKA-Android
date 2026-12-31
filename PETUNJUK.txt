@@ -1,1 +1,5 @@
-Ganti guru.html di GitHub dengan file ini. Teks monitoring sudah dibuat lebih kontras dan tebal. File siswa.html tidak perlu diganti.
+PERBAIKAN MENU BANK SOAL SPENSAKA
+1. Ganti file guru.html di GitHub dengan guru.html dari ZIP ini.
+2. Tunggu Cloudflare Pages selesai deploy.
+3. Buka kembali dashboard guru, lalu refresh keras / hapus cache jika perlu.
+4. Klik menu Bank Soal. Tombol navigasi sekarang bertipe button agar tidak memicu submit form, dan handler klik dibuat lebih aman.
